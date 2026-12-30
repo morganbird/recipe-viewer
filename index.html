@@ -1,0 +1,2509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rethinking the Online Recipe — An Interactive Design Conversation</title>
+  <style>
+    /* =========================================================================
+       Self-contained editorial design system.
+       Honors injected semantic tokens (light/dark) with warm print-editorial
+       fallbacks so it looks polished both inside Antigravity and offline.
+       ========================================================================= */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--background, #f8f5ef);
+      color: var(--foreground, #1e1a16);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.66;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-editorial {
+      font-family: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, Cambria, serif;
+    }
+    .font-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    a {
+      color: var(--link, var(--primary, #a8470a));
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    a:hover { opacity: 0.82; }
+
+    .hidden { display: none !important; }
+
+    /* Page Shell */
+    .page-wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 18px 72px;
+    }
+
+    /* Sticky Top Navigation Bar */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: color-mix(in srgb, var(--background, #f8f5ef) 92%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border, #e4ddd1);
+      padding: 10px 18px;
+    }
+    .top-nav-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .nav-brand {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--foreground, #1e1a16);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .nav-links {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .nav-pill {
+      white-space: nowrap;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border, #e4ddd1);
+      background-color: var(--card, #ffffff);
+      color: var(--muted-foreground, #675e53);
+      font-size: 12px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 140ms ease;
+    }
+    .nav-pill:hover {
+      border-color: var(--primary, #a8470a);
+      color: var(--foreground, #1e1a16);
+      opacity: 1;
+    }
+    .nav-pill.is-lab {
+      border-color: color-mix(in srgb, var(--primary, #a8470a) 45%, var(--border, #e4ddd1));
+      color: var(--primary, #a8470a);
+      font-weight: 600;
+    }
+
+    /* Editorial Hero */
+    .hero {
+      padding: 40px 0 30px;
+      border-bottom: 1px solid var(--border, #e4ddd1);
+      margin-bottom: 32px;
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--primary, #a8470a);
+      margin-bottom: 10px;
+    }
+    .hero-title {
+      margin: 0;
+      font-size: clamp(28px, 4.4vw, 44px);
+      font-weight: 600;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      max-width: 820px;
+    }
+    .hero-deck {
+      margin: 14px 0 0;
+      font-size: 16.5px;
+      line-height: 1.6;
+      color: var(--muted-foreground, #675e53);
+      max-width: 780px;
+    }
+
+    /* Idea Arc Strip */
+    .arc-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 24px;
+    }
+    @media (min-width: 760px) {
+      .arc-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .arc-card {
+      border-radius: 10px;
+      border: 1px solid var(--border, #e4ddd1);
+      background-color: var(--card, #ffffff);
+      padding: 13px 15px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 140ms ease, transform 140ms ease;
+    }
+    .arc-card:hover {
+      border-color: var(--primary, #a8470a);
+      transform: translateY(-1px);
+      opacity: 1;
+    }
+    .arc-num {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--primary, #a8470a);
+      margin-bottom: 4px;
+    }
+    .arc-title {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--foreground, #1e1a16);
+      margin-bottom: 4px;
+    }
+    .arc-desc {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--muted-foreground, #675e53);
+    }
+
+    /* Act Section Headers */
+    .act-section {
+      margin-top: 44px;
+      scroll-margin-top: 64px;
+    }
+    .act-header {
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border, #e4ddd1);
+    }
+    .act-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted-foreground, #675e53);
+      margin-bottom: 4px;
+    }
+    .act-title {
+      margin: 0;
+      font-size: clamp(21px, 2.8vw, 28px);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+    }
+
+    /* Editorial Commentary Callout */
+    .editorial-note {
+      border-left: 3px solid var(--primary, #a8470a);
+      background-color: color-mix(in srgb, var(--primary, #a8470a) 7%, var(--card, #ffffff));
+      border-radius: 0 10px 10px 0;
+      padding: 14px 18px;
+      margin: 0 0 20px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--foreground, #1e1a16);
+    }
+    .editorial-note-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--primary, #a8470a);
+      margin-bottom: 4px;
+    }
+    .editorial-note p { margin: 0; }
+
+    /* Pull Quote */
+    .pull-quote {
+      margin: 22px 0;
+      padding: 16px 22px;
+      border-top: 1px solid var(--border, #e4ddd1);
+      border-bottom: 1px solid var(--border, #e4ddd1);
+      font-size: 18px;
+      line-height: 1.48;
+      color: var(--foreground, #1e1a16);
+    }
+    .pull-quote footer {
+      margin-top: 8px;
+      font-size: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--muted-foreground, #675e53);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Dialogue Cards */
+    .dialogue-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .msg {
+      border-radius: 12px;
+      border: 1px solid var(--border, #e4ddd1);
+      background-color: var(--card, #ffffff);
+      padding: 20px 24px;
+    }
+    .msg-human {
+      background-color: color-mix(in srgb, var(--primary, #a8470a) 5%, var(--card, #ffffff));
+      border-color: color-mix(in srgb, var(--primary, #a8470a) 26%, var(--border, #e4ddd1));
+    }
+    .msg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--card-border, var(--border, #ece6dc));
+    }
+    .speaker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      display: inline-block;
+    }
+    .dot-human { background-color: var(--primary, #a8470a); }
+    .dot-ai { background-color: var(--chart-2, #2563eb); }
+    .msg-tag {
+      font-size: 12px;
+      color: var(--muted-foreground, #675e53);
+    }
+
+    /* Prose Formatting */
+    .prose p { margin: 0 0 12px; }
+    .prose p:last-child { margin-bottom: 0; }
+    .prose h3 {
+      margin: 20px 0 9px;
+      font-size: 16.5px;
+      font-weight: 650;
+      line-height: 1.3;
+    }
+    .prose hr {
+      border: 0;
+      border-top: 1px solid var(--border, #e4ddd1);
+      margin: 18px 0;
+    }
+    .prose ul, .prose ol { margin: 0 0 13px; padding-left: 22px; }
+    .prose li { margin-bottom: 6px; }
+    .prose li > ul { margin-top: 6px; margin-bottom: 6px; }
+    .prose code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background-color: color-mix(in srgb, var(--foreground, #1e1a16) 7%, transparent);
+    }
+    .prose blockquote {
+      margin: 12px 0;
+      padding: 10px 14px;
+      border-left: 3px solid var(--border, #d8cfc1);
+      background-color: color-mix(in srgb, var(--foreground, #1e1a16) 3%, transparent);
+      border-radius: 0 6px 6px 0;
+      font-style: italic;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border, #e4ddd1);
+    }
+    .prose table, .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+    .prose th, .prose td, .compare-table th, .compare-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border, #e4ddd1);
+      vertical-align: top;
+    }
+    .prose thead th, .compare-table thead th {
+      background-color: color-mix(in srgb, var(--foreground, #1e1a16) 4%, var(--background, #f8f5ef));
+      font-weight: 650;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted-foreground, #675e53);
+    }
+    .prose tbody tr:last-child td, .compare-table tbody tr:last-child td { border-bottom: 0; }
+
+    /* =========================================================================
+       SHARED INTERACTIVE LAB STYLES (Both Lab 1 & Lab 2)
+       ========================================================================= */
+    .lab-frame {
+      margin: 24px 0;
+      border-radius: 14px;
+      border: 1px solid color-mix(in srgb, var(--primary, #a8470a) 28%, var(--border, #e4ddd1));
+      background-color: var(--background, #f8f5ef);
+      padding: 18px;
+      scroll-margin-top: 68px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.04);
+    }
+    .lab-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border, #e4ddd1);
+      margin-bottom: 12px;
+    }
+    .lab-title {
+      margin: 2px 0 0;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .lab-sub {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--muted-foreground, #675e53);
+    }
+    .lab-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 2px;
+      border-radius: 7px;
+      border: 1px solid var(--border, #e4ddd1);
+      background-color: var(--card, #ffffff);
+      font-size: 12px;
+    }
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted-foreground, #675e53);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 130ms ease, color 130ms ease;
+    }
+    .seg-btn:hover { color: var(--foreground, #1e1a16); }
+    .seg-btn.is-active {
+      background-color: var(--primary, #a8470a);
+      color: var(--primary-foreground, #ffffff);
+    }
+    .ghost-btn {
+      border: 1px solid var(--border, #e4ddd1);
+      background-color: var(--card, #ffffff);
+      color: var(--muted-foreground, #675e53);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .ghost-btn:hover { color: var(--foreground, #1e1a16); border-color: var(--muted-foreground, #675e53); }
+
+    .tab-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      white-space: nowrap;
+      padding: 8px 13px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border, #e4ddd1);
+      background-color: var(--card, #ffffff);
+      color: var(--muted-foreground, #675e53);
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .tab-btn:hover { color: var(--foreground, #1e1a16); }
+    .tab-btn.is-active {
+      border-color: var(--primary, #a8470a);
+      background-color: var(--primary, #a8470a);
+      color: var(--primary-foreground, #ffffff);
+    }
+
+    .proto-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border, #e4ddd1);
+      background-color: var(--card, #ffffff);
+      font-size: 12px;
+      color: var(--muted-foreground, #675e53);
+      margin-bottom: 14px;
+    }
+    .proto-banner strong { color: var(--foreground, #1e1a16); }
+    .proto-banner-desc { max-width: 660px; line-height: 1.5; }
+    .proto-banner-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    /* Theme-safe tints */
+    .tint-primary { background-color: color-mix(in srgb, var(--primary, #a8470a) 12%, transparent); }
+    .tint-primary-strong { background-color: color-mix(in srgb, var(--primary, #a8470a) 20%, transparent); }
+    .tint-accent { background-color: color-mix(in srgb, var(--chart-2, #2563eb) 14%, transparent); }
+    .tint-warning { background-color: color-mix(in srgb, var(--warning, #d97706) 15%, transparent); }
+    .tint-error { background-color: color-mix(in srgb, var(--error, #dc2626) 13%, transparent); }
+    .tint-success { background-color: color-mix(in srgb, var(--success, #16a34a) 12%, transparent); }
+    .tint-muted { background-color: color-mix(in srgb, var(--foreground, #1e1a16) 6%, transparent); }
+    .passive-stripe {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        color-mix(in srgb, var(--primary, #a8470a) 13%, transparent),
+        color-mix(in srgb, var(--primary, #a8470a) 13%, transparent) 6px,
+        color-mix(in srgb, var(--primary, #a8470a) 4%, transparent) 6px,
+        color-mix(in srgb, var(--primary, #a8470a) 4%, transparent) 12px
+      );
+    }
+
+    /* Grids & Panels */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (min-width: 900px) {
+      .split-grid.ratio-5-7 { grid-template-columns: 5fr 7fr; }
+      .split-grid.ratio-4-8 { grid-template-columns: 4fr 8fr; }
+      .split-grid.ratio-7-5 { grid-template-columns: 7fr 5fr; }
+    }
+
+    .panel {
+      border-radius: 10px;
+      border: 1px solid var(--border, #e4ddd1);
+      background-color: var(--card, #ffffff);
+      overflow: hidden;
+    }
+    .panel-fixed {
+      display: flex;
+      flex-direction: column;
+      height: 550px;
+    }
+    .panel-head {
+      padding: 11px 15px;
+      border-bottom: 1px solid var(--border, #e4ddd1);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .panel-head h4 { margin: 0; font-size: 13.5px; font-weight: 650; }
+    .panel-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted-foreground, #675e53); }
+    .panel-body { padding: 14px; }
+    .panel-scroll { flex: 1; overflow-y: auto; padding: 12px; }
+
+    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--foreground, #1e1a16) 18%, transparent);
+      border-radius: 9999px;
+    }
+
+    /* Mobile helper for Lab 1 Scroll-Spy */
+    .mobile-bar { display: block; margin-bottom: 12px; border-radius: 8px; border: 1px solid var(--border, #e4ddd1); background-color: var(--card, #ffffff); }
+    .desktop-only { display: none; }
+    @media (min-width: 900px) {
+      .mobile-bar { display: none; }
+      .desktop-only { display: flex; }
+    }
+    .mobile-bar-btn {
+      width: 100%; border: 0; background: transparent; padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      text-align: left; cursor: pointer; color: inherit;
+    }
+    .mobile-bar-list { border-top: 1px solid var(--border, #e4ddd1); padding: 8px 10px; max-height: 220px; overflow-y: auto; }
+
+    /* Step & Ingredient Cards */
+    .step-card {
+      border-radius: 9px;
+      border: 1px solid var(--border, #e4ddd1);
+      background-color: var(--background, #f8f5ef);
+      padding: 13px 15px;
+      margin-bottom: 11px;
+      cursor: pointer;
+      transition: border-color 150ms ease, background-color 150ms ease, opacity 150ms ease;
+    }
+    .step-card:last-child { margin-bottom: 0; }
+    .step-card.is-active {
+      border: 2px solid var(--primary, #a8470a);
+      background-color: color-mix(in srgb, var(--primary, #a8470a) 11%, var(--card, #ffffff));
+    }
+    .step-card.is-past { opacity: 0.62; }
+    .step-card.is-past:hover { opacity: 1; }
+    .step-card.is-dimmed { opacity: 0.48; }
+    .step-card.is-related { border-color: var(--primary, #a8470a); }
+
+    .step-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .step-title-row { display: flex; align-items: baseline; gap: 8px; }
+    .step-num { font-size: 17px; font-weight: 700; color: var(--primary, #a8470a); min-width: 18px; }
+    .step-title { margin: 0; font-size: 13.5px; font-weight: 650; }
+    .step-text { margin: 0; font-size: 13.5px; line-height: 1.6; }
+    .step-indent { padding-left: 25px; }
+    .step-foot { margin-top: 7px; font-size: 12px; color: var(--muted-foreground, #675e53); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+    .badge { display: inline-block; font-size: 12px; padding: 2px 7px; border-radius: 5px; line-height: 1.35; }
+    .badge-primary { background-color: var(--primary, #a8470a); color: var(--primary-foreground, #ffffff); font-weight: 600; }
+    .badge-accent { background-color: var(--chart-2, #2563eb); color: #ffffff; font-weight: 600; }
+    .badge-error { background-color: var(--error, #dc2626); color: #ffffff; font-weight: 600; }
+
+    .jump-pills { display: flex; gap: 4px; }
+    .jump-btn {
+      width: 24px; height: 24px; border: 0; border-radius: 5px; font-size: 12px; font-weight: 600;
+      cursor: pointer; background-color: color-mix(in srgb, var(--foreground, #1e1a16) 7%, transparent);
+      color: var(--muted-foreground, #675e53);
+    }
+    .jump-btn.is-active { background-color: var(--primary, #a8470a); color: var(--primary-foreground, #ffffff); }
+
+    .group-label {
+      font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--muted-foreground, #675e53); padding: 6px 8px 4px;
+    }
+
+    .ing-row {
+      display: flex; align-items: flex-start; gap: 8px; padding: 7px 9px;
+      border-radius: 8px; border: 1px solid transparent; margin-bottom: 4px;
+      transition: background-color 150ms ease, opacity 150ms ease, border-color 150ms ease;
+    }
+    .ing-row.is-hit { border-color: var(--primary, #a8470a); background-color: color-mix(in srgb, var(--primary, #a8470a) 13%, transparent); }
+    .ing-row.is-hit-strong { border-color: var(--primary, #a8470a); background-color: color-mix(in srgb, var(--primary, #a8470a) 19%, transparent); }
+    .ing-row.is-discard { border-color: var(--error, #dc2626); background-color: color-mix(in srgb, var(--error, #dc2626) 12%, transparent); }
+    .ing-row.is-hold { border-color: var(--warning, #d97706); background-color: color-mix(in srgb, var(--warning, #d97706) 14%, transparent); }
+    .ing-row.is-past { opacity: 0.45; }
+    .ing-row.is-dim { opacity: 0.36; }
+    .ing-row.is-upcoming { opacity: 0.76; }
+    .ing-row.is-upcoming:hover { opacity: 1; }
+
+    .ing-main { flex: 1; min-width: 0; cursor: pointer; }
+    .ing-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12.5px; }
+    .ing-name { font-weight: 500; }
+    .ing-name.checked { text-decoration: line-through; color: var(--muted-foreground, #675e53); }
+    .ing-qty { font-size: 12px; white-space: nowrap; color: var(--muted-foreground, #675e53); }
+    .ing-qty.is-bold { font-weight: 700; color: var(--foreground, #1e1a16); }
+    .ing-sub { font-size: 12px; color: var(--muted-foreground, #675e53); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-top: 2px; }
+    .ing-action-row { margin-top: 5px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; }
+    .pantry-callout { margin-top: 8px; padding: 8px 10px; border-radius: 7px; border: 1px dashed var(--warning, #d97706); font-size: 12px; }
+    .end-spacer { height: 140px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--muted-foreground, #675e53); border-top: 1px dashed var(--border, #e4ddd1); }
+
+    /* Inline tokens */
+    .ing-token {
+      border-bottom: 1.5px dashed color-mix(in srgb, var(--primary, #a8470a) 65%, transparent);
+      border-radius: 3px; padding: 0 2px; cursor: pointer; transition: background-color 140ms ease, border-color 140ms ease;
+    }
+    .ing-token:hover, .ing-token.is-highlighted {
+      background-color: color-mix(in srgb, var(--primary, #a8470a) 20%, transparent);
+      border-bottom-style: solid; border-bottom-color: var(--primary, #a8470a);
+    }
+    .ing-token.is-discard { border-bottom-color: color-mix(in srgb, var(--error, #dc2626) 65%, transparent); }
+    .ing-token.is-discard:hover, .ing-token.is-discard.is-highlighted {
+      background-color: color-mix(in srgb, var(--error, #dc2626) 15%, transparent);
+      border-bottom-color: var(--error, #dc2626);
+    }
+    .inline-qty {
+      display: inline-block; margin-left: 3px; padding: 0 5px; border-radius: 4px;
+      font-size: 12px; line-height: 1.45; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background-color: color-mix(in srgb, var(--primary, #a8470a) 14%, transparent);
+    }
+    .step-chip {
+      font-size: 12px; padding: 0 4px; border-radius: 4px;
+      background-color: color-mix(in srgb, var(--foreground, #1e1a16) 7%, transparent);
+      color: var(--muted-foreground, #675e53);
+    }
+    .step-chip.is-lit { background-color: var(--primary, #a8470a); color: var(--primary-foreground, #ffffff); }
+
+    /* Timeline */
+    .tl-scroll { overflow-x: auto; }
+    .tl-inner { min-width: 760px; padding: 16px; }
+    .tl-axis { display: grid; grid-template-columns: 160px 1fr; gap: 12px; padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--border, #e4ddd1); font-size: 12px; color: var(--muted-foreground, #675e53); }
+    .tl-axis-track { position: relative; height: 20px; }
+    .tl-axis-track span { position: absolute; top: 0; }
+    .tl-lane { display: grid; grid-template-columns: 160px 1fr; gap: 12px; align-items: center; margin-bottom: 10px; }
+    .tl-lane-track { position: relative; height: 54px; border-radius: 8px; background-color: var(--background, #f8f5ef); border: 1px solid var(--border, #e4ddd1); }
+    .tl-divider { position: absolute; top: 0; bottom: 0; left: 19%; border-left: 2px dashed var(--border, #e4ddd1); }
+    .tl-block {
+      position: absolute; top: 5px; bottom: 5px; border-radius: 6px; padding: 4px 8px;
+      text-align: left; overflow: hidden; display: flex; flex-direction: column; justify-content: center;
+      cursor: pointer; transition: box-shadow 120ms ease, opacity 120ms ease;
+    }
+    .tl-block.is-active-kind { border: 0; background-color: var(--primary, #a8470a); color: var(--primary-foreground, #ffffff); }
+    .tl-block.is-passive-kind { border: 1px solid var(--primary, #a8470a); color: var(--foreground, #1e1a16); }
+    .tl-block.is-selected { box-shadow: 0 0 0 2px var(--background, #f8f5ef), 0 0 0 4px var(--foreground, #1e1a16); }
+    .tl-block-label { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+    .tl-block-dur { font-size: 12px; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tl-summary { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border, #e4ddd1); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted-foreground, #675e53); }
+
+    .inspector { border-top: 1px solid var(--border, #e4ddd1); background-color: var(--background, #f8f5ef); padding: 16px; }
+    .inspector-box { border-radius: 8px; border: 1px solid var(--border, #e4ddd1); background-color: var(--card, #ffffff); padding: 12px; }
+    .inspector-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 12.5px; margin-bottom: 5px; }
+    .inspector-row:last-child { margin-bottom: 0; }
+
+    /* DAG & Ladder Specifics */
+    .dag-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 0 14px 6px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted-foreground, #675e53); }
+    .dag-node { cursor: pointer; transition: opacity 200ms ease; }
+    .dag-edge { transition: opacity 200ms ease; }
+
+    .ladder-deck {
+      border-radius: 10px;
+      border: 1px solid var(--border, #e4ddd1);
+      background-color: var(--card, #ffffff);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .ladder-row-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .rung-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    @media (min-width: 700px) {
+      .rung-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+    .rung-btn {
+      text-align: left;
+      border-radius: 8px;
+      border: 1px solid var(--border, #e4ddd1);
+      background-color: var(--background, #f8f5ef);
+      padding: 8px 10px;
+      cursor: pointer;
+      color: inherit;
+      transition: all 140ms ease;
+    }
+    .rung-btn.is-current {
+      border-color: var(--primary, #a8470a);
+      background-color: color-mix(in srgb, var(--primary, #a8470a) 18%, var(--card, #ffffff));
+    }
+    .rung-btn.is-cousin-anchor {
+      border-color: var(--chart-2, #2563eb);
+      background-color: color-mix(in srgb, var(--chart-2, #2563eb) 13%, var(--card, #ffffff));
+    }
+    .rung-btn.is-locked {
+      border-style: dashed;
+      opacity: 0.65;
+    }
+    .rung-btn.is-locked:hover { opacity: 1; }
+
+    .dish-banner {
+      border-radius: 10px;
+      border: 1px solid var(--border, #e4ddd1);
+      background-color: var(--card, #ffffff);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .skill-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 600px) {
+      .skill-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .skill-box {
+      border-radius: 8px;
+      border: 1px solid var(--border, #e4ddd1);
+      background-color: var(--background, #f8f5ef);
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+    .action-btn {
+      border: 0;
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 140ms ease;
+    }
+    .action-btn:hover { opacity: 0.88; }
+    .action-btn.primary { background-color: var(--primary, #a8470a); color: var(--primary-foreground, #ffffff); }
+    .action-btn.accent { background-color: var(--chart-2, #2563eb); color: #ffffff; }
+    .action-btn.outline {
+      border: 1px solid var(--border, #e4ddd1);
+      background-color: var(--background, #f8f5ef);
+      color: var(--foreground, #1e1a16);
+    }
+
+    .legend-dot { width: 10px; height: 10px; border-radius: 9999px; display: inline-block; }
+    .legend-sq { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+    /* Tooltip */
+    #lab1-tooltip {
+      position: fixed; z-index: 9999; pointer-events: none; opacity: 0; max-width: 280px;
+      border-radius: 8px; border: 1px solid var(--border, #e4ddd1); background-color: var(--card, #ffffff);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.14); padding: 10px 12px; font-size: 12px;
+      transition: opacity 100ms ease;
+    }
+
+    /* Footer */
+    .doc-footer {
+      margin-top: 48px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border, #e4ddd1);
+      font-size: 12.5px;
+      color: var(--muted-foreground, #675e53);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Navigation -->
+  <nav class="top-nav" aria-label="Overview navigation">
+    <div class="top-nav-inner">
+      <a class="nav-brand font-editorial" href="#top">Rethinking the Online Recipe</a>
+      <div class="nav-links thin-scroll">
+        <a class="nav-pill" href="#act-1">Act I: The UX Problem</a>
+        <a class="nav-pill is-lab" href="#lab-1">Lab 1: 4 Base Views</a>
+        <a class="nav-pill" href="#act-2">Act II: Moat &amp; BYOA</a>
+        <a class="nav-pill" href="#act-3">Act III: The Ladder &amp; Pozole</a>
+        <a class="nav-pill is-lab" href="#lab-2">Lab 2: Complexity Ladder</a>
+        <a class="nav-pill" href="#act-4">Act IV: Diffs &amp; Essay vs. Tool</a>
+      </div>
+    </div>
+  </nav>
+
+  <div id="top" class="page-wrap">
+
+    <!-- Editorial Masthead -->
+    <header class="hero">
+      <div class="eyebrow">Design Exploration &amp; Interactive Prototypes</div>
+      <h1 class="font-editorial hero-title">Rethinking the Online Recipe: From Scroll-Linked Ingredients to a Culinary Complexity Ladder</h1>
+      <p class="hero-deck">
+        What started as a simple frustration—scrolling back and forth between an ingredient list and a recipe’s method—evolved over a single design session into a broader thesis about how interactive web media can teach people <em>how dishes are actually built</em>. Below is the complete conversation, annotated for a fresh reader, with both live interactive prototypes embedded directly in place.
+      </p>
+
+      <div class="arc-grid">
+        <a class="arc-card" href="#act-1">
+          <div class="arc-num">Act I &middot; The UX Friction</div>
+          <div class="arc-title">Dynamic Ingredient Linking</div>
+          <div class="arc-desc">Stress-testing scroll-spy, hover peek, vessel timelines, and dependency graphs on a 17-ingredient Cassoulet.</div>
+        </a>
+        <a class="arc-card" href="#act-2">
+          <div class="arc-num">Act II &middot; Strategy &amp; Architecture</div>
+          <div class="arc-title">Pedagogy Over Moat + BYOA</div>
+          <div class="arc-desc">Why UI alone isn’t a moat, how an "X-Ray" abstraction reveals dish archetypes, and a zero-backend "Bring Your Own Agent" model.</div>
+        </a>
+        <a class="arc-card" href="#act-3">
+          <div class="arc-num">Act III &middot; The Big Unlock</div>
+          <div class="arc-title">The Complexity Ladder</div>
+          <div class="arc-desc">Ramping up from a 2-ingredient pot of beans to Cassoulet—and branching sideways to Red Beans &amp; Rice and Pozole Rojo.</div>
+        </a>
+        <a class="arc-card" href="#act-4">
+          <div class="arc-num">Act IV &middot; Synthesis</div>
+          <div class="arc-title">Triangulation &amp; The Essay</div>
+          <div class="arc-desc">Comparing multiple versions of one dish to separate invariants from chef debates—and deciding between an interactive essay vs. a tool.</div>
+        </a>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- ACT I                                                               -->
+    <!-- =================================================================== -->
+    <section id="act-1" class="act-section">
+      <div class="act-header">
+        <div class="act-kicker">Act I &middot; Starting With a Real Kitchen Annoyance</div>
+        <h2 class="font-editorial act-title">Why Online Recipes Make You Scroll in Circles</h2>
+      </div>
+
+      <div class="editorial-note">
+        <div class="editorial-note-label">Context for a Fresh Reader</div>
+        <p>Almost every recipe on the web still copies the 19th-century print cookbook layout: a flat list of ingredients at the top, followed by prose paragraphs below. When a step says <em>"add the remaining stock"</em> or <em>"add pork and sausages,"</em> the cook has to stop, scroll up, hunt through 17 lines, and do mental math. The conversation opens with Morgan pitching a dynamic alternative—and choosing J. Kenji López-Alt’s famously intricate <strong>Traditional French Cassoulet</strong> as the stress test.</p>
+      </div>
+
+      <div class="dialogue-stack">
+        <article class="msg msg-human">
+          <div class="msg-head">
+            <span class="speaker"><span class="dot dot-human"></span> Morgan</span>
+            <span class="msg-tag font-mono">Turn 1</span>
+          </div>
+          <div class="prose">
+            <p>I have an idea for a way to present recipes online. It's annoying and difficult that you need to look back at ingredients when you're reading the method, like it'll reference the ingredients but not their quantities so you need to check the list for the quantities but you need to find the right ones out of the list. My concept would present the recipe dynamically; in my head when you scroll down to a paragraph the ingredients show up highlighted to the side. Or if the recipe mostly fits on one page maybe you'd mouse over something in one part of the recipe and the related ingredients would be highlighted out of the list. I have a broader idea to show in different ways how the steps or pieces of a recipe fit together, like timeline or tree views. What do you think? Can you give me some prototypes of the base idea to validate the UX? Use this recipe as a sample <a href="https://www.seriouseats.com/traditional-french-cassoulet-recipe" target="_blank" rel="noopener noreferrer">https://www.seriouseats.com/traditional-french-cassoulet-recipe</a></p>
+          </div>
+        </article>
+
+        <article class="msg">
+          <div class="msg-head">
+            <span class="speaker"><span class="dot dot-ai"></span> Antigravity</span>
+            <span class="msg-tag font-mono">Response 1</span>
+          </div>
+          <div class="prose">
+            <p>It’s a genuinely strong concept—and <strong>Serious Eats’ Traditional French Cassoulet</strong> is an ideal stress test for it, because it exposes all the places where standard recipe layouts break down.</p>
+
+            <h3>Interactive UX Prototype Lab</h3>
+            <p>Open the interactive prototype artifact to test four variations on the exact Serious Eats cassoulet recipe (with a <strong>US / Metric</strong> toggle and checkable ingredients):</p>
+            <ol>
+              <li><strong>Scroll-Spy Rail</strong> — Scroll or click through the 7 steps while the sticky sidebar highlights active ingredients with step-specific amounts and dims completed ones. Toggle <strong>In-Place</strong> vs. <strong>Float Active to Top</strong> to feel the trade-off between spatial memory and zero-scanning.</li>
+              <li><strong>Hover &amp; Inline Peek</strong> — Full-recipe view where hovering a paragraph or underlined phrase (try <em>stock/gelatin mixture</em> in Step 5 or <em>pork</em> in Step 6) spotlights its source ingredients, and clicking an ingredient pins its lifecycle across steps. Toggle <strong>Sidebar Only</strong>, <strong>Tooltip + Sidebar</strong>, and <strong>Always Inline</strong> to compare eye-travel vs. prose density.</li>
+              <li><strong>Cooking Timeline</strong> — Multi-lane vessel timeline separating hands-on active minutes (~39 min) from passive soak/oven/chill time, with click-to-inspect step details.</li>
+              <li><strong>Dependency Tree (DAG)</strong> — Interactive component graph showing raw inputs &rarr; sub-assemblies &rarr; the aromatic <em>discard</em> branch &rarr; Stage 1 &amp; 2 oven convergence. Hover any node to trace upstream/downstream lineage; click to inspect its step.</li>
+            </ol>
+          </div>
+
+          <!-- ============================================================= -->
+          <!-- LIVE PROTOTYPE LAB 1                                          -->
+          <!-- ============================================================= -->
+          <section id="lab-1" class="lab-frame" aria-label="Lab 1: Cassoulet UX Prototypes">
+            <div class="lab-top">
+              <div>
+                <div class="eyebrow" style="margin-bottom:2px;">Live Prototype Lab 1 &middot; Four Views of One Recipe Graph</div>
+                <h3 class="font-editorial lab-title">Traditional French Cassoulet</h3>
+                <p class="lab-sub">Serious Eats (J. Kenji López-Alt) &middot; Serves 6–8 &middot; 17 ingredients &middot; 7 steps &middot; Overnight soak + ~3h 55m cook</p>
+              </div>
+              <div class="lab-controls">
+                <div class="seg-group" role="group" aria-label="Lab 1 units">
+                  <button id="lab1-unit-us" type="button" class="seg-btn is-active">US</button>
+                  <button id="lab1-unit-metric" type="button" class="seg-btn">Metric</button>
+                </div>
+                <button id="lab1-reset-checks" type="button" class="ghost-btn">Reset checks</button>
+              </div>
+            </div>
+
+            <div class="tab-strip thin-scroll" role="tablist" aria-label="Lab 1 prototype views">
+              <button data-l1tab="scroll" role="tab" aria-selected="true" class="tab-btn l1-tab is-active">1. Scroll-Spy Rail</button>
+              <button data-l1tab="hover" role="tab" aria-selected="false" class="tab-btn l1-tab">2. Hover &amp; Inline Peek</button>
+              <button data-l1tab="timeline" role="tab" aria-selected="false" class="tab-btn l1-tab">3. Cooking Timeline</button>
+              <button data-l1tab="tree" role="tab" aria-selected="false" class="tab-btn l1-tab">4. Dependency Tree</button>
+            </div>
+
+            <div class="proto-banner">
+              <div id="lab1-desc" class="proto-banner-desc"></div>
+              <div id="lab1-controls" class="proto-banner-ctrl"></div>
+            </div>
+
+            <div id="lab1-stage"></div>
+          </section>
+
+          <div class="prose">
+            <h3>UX &amp; Product Thoughts on the Concept</h3>
+            <ol>
+              <li>
+                <strong>Highlighting the ingredient name isn’t enough—you need <em>step-local quantities</em> and <em>intermediate states</em>.</strong>
+                Cassoulet highlights four tricky patterns that make your concept much more valuable if handled explicitly:
+                <ul>
+                  <li><strong>Divided ingredients:</strong> <code>5 cups chicken stock, divided</code> becomes <code>4 cups</code> in Step 2 and <code>1 cup</code> halfway through Step 6. Showing the step-specific portion beats making the cook do mental math.</li>
+                  <li><strong>Compound / intermediate references:</strong> Later steps say <em>"stock/gelatin mixture"</em> or <em>"add pork"</em> (meaning both salt pork and pork shoulder). Linking those back to multiple source rows solves a real point of confusion.</li>
+                  <li><strong>Add vs. Hold vs. Discard:</strong> Five aromatics enter in Step 5 and are discarded in Step 6 (while the whole head of garlic stays in), and the browned poultry rests in the fridge from Step 3 until Step 7.</li>
+                  <li><strong>Implicit pantry items:</strong> <code>3 quarts water</code> in Step 1 isn’t even listed in the ingredients.</li>
+                </ul>
+              </li>
+              <li>
+                <strong>Different views fit different <em>moments</em> of cooking—which validates your broader idea.</strong>
+                <ul>
+                  <li><strong>Planning (the night before):</strong> <em>Timeline</em> immediately reveals "I need to start soaking beans tonight, and tomorrow is only ~39 minutes of active work spread across ~4 hours."</li>
+                  <li><strong>Pre-reading (building a mental model):</strong> <em>Hover Peek</em> and <em>Dependency Tree</em> make multi-vessel choreography effortless to grasp in 10 seconds.</li>
+                  <li><strong>Active cooking (messy hands, phone/tablet on counter):</strong> <em>Scroll-Spy</em> (or a tap-to-advance focus step with a pinned ingredient strip) beats precision hover targets, which don’t work on touchscreens.</li>
+                </ul>
+              </li>
+              <li>
+                <strong>The real technical moat is the data model, not just the UI.</strong>
+                Notice how all four prototypes are driven by a single structured recipe graph (ingredients &rarr; step usages with quantities/roles &rarr; sub-assemblies/vessels). The most interesting design question next is whether recipes are authored in a structured format or parsed automatically from existing recipe URLs/text into that graph.
+              </li>
+            </ol>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ACT II                                                              -->
+    <!-- =================================================================== -->
+    <section id="act-2" class="act-section">
+      <div class="act-header">
+        <div class="act-kicker">Act II &middot; From UI Polish to Culinary Pedagogy</div>
+        <h2 class="font-editorial act-title">No Moat Needed: Teaching Dish Structure &amp; "Bring Your Own Agent"</h2>
+      </div>
+
+      <div class="editorial-note">
+        <div class="editorial-note-label">The Pivot</div>
+        <p>Seeing four working prototypes generated in minutes triggered an important reality check: if this UI is fast to build, anyone can copy it. That pushed the conversation past "clever recipe viewer" into the deeper original motivation—<strong>helping home cooks see past individual recipes to the underlying architecture of cooking</strong>—and raised a clever zero-backend distribution idea: letting users bring their own AI agent.</p>
+      </div>
+
+      <div class="dialogue-stack">
+        <article class="msg msg-human">
+          <div class="msg-head">
+            <span class="speaker"><span class="dot dot-human"></span> Morgan</span>
+            <span class="msg-tag font-mono">Turn 2</span>
+          </div>
+          <div class="prose">
+            <p>You get it! The prototypes are a great start and your comments are on the money. That is definitely how I was thinking of it.</p>
+            <p>3. Yeah, I don't know if there's a moat here. The fact you were able to one-shot it I think means anyone could copy this once I've gotten the idea out there. When I conceived this years ago it was an idea for sort of a cooking blog where a goal would be cooking education, beyond just presenting recipes well. Most people–myself included until I've gotten the hang of a recipe probably–are likely just reading through the directions trying not to mess anything up but without understanding the overall structure of the recipe or dish. If you can show someone how cassoulet is built, and then show them how it's just a complicated bean and meat stew, and then connect it to other bean stews like Red Beans and Rice, maybe you can give people more confidence to throw something like red beans and rice together on their own.</p>
+          </div>
+        </article>
+
+        <article class="msg">
+          <div class="msg-head">
+            <span class="speaker"><span class="dot dot-ai"></span> Antigravity</span>
+            <span class="msg-tag font-mono">Response 2</span>
+          </div>
+          <div class="prose">
+            <p>That shifts the entire center of gravity of the project—in the best possible way.</p>
+            <p>You’re right that the <strong>UI alone isn’t a moat</strong>. Scroll-spy sidebars and interactive diagrams are easy to replicate once someone sees them. What <em>is</em> genuinely hard to copy is <strong>editorial craft and culinary pedagogy</strong>—a clear mental model of <em>how cooking works</em>, taught through an interactive medium. Think of what Michael Ruhlman’s <em>Ratio</em>, Samin Nosrat’s <em>Salt, Fat, Acid, Heat</em>, or Kenji’s <em>Food Lab</em> did in print, or what <em>The Pudding</em> / Nicky Case’s "Explorable Explanations" do on the web—nobody has really nailed that for interactive cooking education.</p>
+            <p>And ironically, the fact that the UI is fast to build now actually works <strong>in your favor</strong> as an author: five years ago, building custom interactive diagrams for a cooking blog required a full engineering team. Today, one person with a strong culinary point of view can actually publish explorable, interactive recipes.</p>
+
+            <h3>How Your Two Ideas Fuse: An "X-Ray Mode" on the Recipe Graph</h3>
+            <ol>
+              <li><strong>Level 1 — Cook (Concrete):</strong> Exact ingredients, quantities, and timers (<em>"8 oz salt pork, 1 lb garlic sausage, 1 onion + carrot + celery, 5 cups stock + 3 packets gelatin"</em>). This is what you use at the stove so you don’t mess anything up.</li>
+              <li>
+                <strong>Level 2 — Understand (Functional Roles):</strong> Flip a toggle and the graph translates every ingredient and step into <em>the job it’s doing</em>:
+                <ul>
+                  <li><code>Salt pork</code> &rarr; <strong>Rendered fat + cured savoriness</strong></li>
+                  <li><code>Onion + carrot + celery</code> &rarr; <strong>Aromatic base (sweated in rendered fat to lift fond)</strong></li>
+                  <li><code>Gelatin + slow uncovered bake</code> &rarr; <strong>Body &amp; emulsion (thickening the pot liquor)</strong></li>
+                  <li><code>Poultry seared early, added late</code> &rarr; <strong>Texture management (don’t overcook delicate protein)</strong></li>
+                </ul>
+              </li>
+              <li><strong>Level 3 — Connect &amp; Improvise (Structural Cousins):</strong> Because the recipe is now a blueprint of <strong>slots</strong> rather than a rigid list, you can morph or compare <strong>Cassoulet</strong> against <strong>New Orleans Red Beans &amp; Rice</strong> on the exact same skeleton—once a home cook sees that <strong>80% of the dependency graph is identical</strong>, the intimidation evaporates.</li>
+            </ol>
+          </div>
+        </article>
+
+        <blockquote class="pull-quote font-editorial">
+          “Honestly, if we're able to just demonstrate the concept really well and somehow get attention for this and just like other sites adopt it, but my name gets mentioned like two places as the guy who created this, that could be fun.”
+          <footer>— Morgan, reframing "copyability" from a risk into the win condition</footer>
+        </blockquote>
+
+        <article class="msg msg-human">
+          <div class="msg-head">
+            <span class="speaker"><span class="dot dot-human"></span> Morgan</span>
+            <span class="msg-tag font-mono">Turn 3</span>
+          </div>
+          <div class="prose">
+            <p>I think I'd like to talk more about the general direction and the value proposition. You talked about a moat on this. I'm still a little bit skeptical that that exists, and really I'm just not cooking as much as I was when I had this idea. So I can imagine that if the UX is easy to replicate, there'd be some value to first-mover advantage that if I had a fairly extensive collection of archetypes and recipes already laid out, documented, broken down, that would make me the go-to for that thing for a while. I don't know how many I would have to do to get to that point. It seems like maybe a lot. And really, I have other hobbies and side projects as we've discussed in my 2027 planning, which you maybe don't have access to in AnyGravity. That's unfortunate. So, it's harder to imagine driving this that way. Honestly, if we're able to just demonstrate the concept really well and somehow get attention for this and just like other sites adopt it, but my name gets mentioned like two places as the guy who created this, that could be fun. Or I still don't know that this would be difficult to replicate, but really spending time to nail the conceptual side of this, that the x-ray and the zooming that you laid out makes sense. Of course, the fact that you suggested that, although I did have the ideas for the different views around this, also suggests that's not that difficult to replicate. The underlying data model maybe matters, but I don't know, even if I really make this amazing, who's to say that other sites can't just copy it? I don't know, what do you think?</p>
+          </div>
+        </article>
+
+        <article class="msg">
+          <div class="msg-head">
+            <span class="speaker"><span class="dot dot-ai"></span> Antigravity</span>
+            <span class="msg-tag font-mono">Response 3</span>
+          </div>
+          <div class="prose">
+            <p>You’re being completely realistic, and honestly I think your skepticism is right on target. <strong>There probably isn’t a defensible business moat here</strong>, especially if you’re not trying to become a full-time food media creator:</p>
+            <ul>
+              <li><strong>A content library is a treadmill</strong> that doesn’t fit a bounded slice of 2027 side-project time.</li>
+              <li><strong>Why big sites <em>haven’t</em> done it yet isn’t secrecy—it’s incentives and legacy debt.</strong> Recipe blogs optimize for SEO and ad impressions per scroll, and big publishers sit on 10,000+ prose recipes formatted for Google’s flat <code>schema.org/Recipe</code> JSON-LD.</li>
+              <li><strong>Being copied becomes the win condition.</strong> Think of Bret Victor’s <em>Explorable Explanations</em>, <em>The Pudding</em>’s interactive essays, or open formats like <em>Cooklang</em>: nobody needed a 500-article empire—they shipped <strong>one extraordinarily clear, tactile artifact</strong> and let the internet carry it.</li>
+            </ul>
+            <p>Three clean ways to scope it: <strong>(1) One Interactive Essay</strong> using just 2 flagship recipes; <strong>(2) A Tiny Open Format + Reference Viewer</strong>; or <strong>(3) A "Paste Any Recipe" Utility</strong> (cool, though running a public LLM backend adds API cost and maintenance).</p>
+          </div>
+        </article>
+
+        <article class="msg msg-human">
+          <div class="msg-head">
+            <span class="speaker"><span class="dot dot-human"></span> Morgan</span>
+            <span class="msg-tag font-mono">Turn 4</span>
+          </div>
+          <div class="prose">
+            <p>On 3i kind of wonder if there's a bring your own agent approach available. Publish a skill or something and connect it to the database of templates to provide context</p>
+          </div>
+        </article>
+
+        <article class="msg">
+          <div class="msg-head">
+            <span class="speaker"><span class="dot dot-ai"></span> Antigravity</span>
+            <span class="msg-tag font-mono">Response 4</span>
+          </div>
+          <div class="prose">
+            <p>That is a genuinely clever architectural unlock—it fixes almost every downside of Option 3 (API costs, auth, rate-limiting, scraping blocks, and server maintenance) while keeping the project tiny and fun to own.</p>
+            <p>Instead of paying to run an LLM backend, users bring the agent or chat model they already pay for—and your repo supplies three zero-backend pieces:</p>
+            <ol>
+              <li><strong>A Small, Curated Archetype Library (<code>/archetypes/*.json</code>):</strong> Even 6–10 canonical dish archetypes give the user’s agent a <em>standardized culinary grammar</em> so a random recipe they find online aligns slot-for-slot with Cassoulet in the viewer.</li>
+              <li><strong>A Published Agent Skill (<code>SKILL.md</code>) + "Copy Prompt" Fallback:</strong> Agent users install the skill; regular home cooks click a 1-click "Copy Prompt + Schema" button, paste into ChatGPT/Claude/Gemini, and drop the JSON back in.</li>
+              <li><strong>A Purely Static Viewer:</strong> Ships with flagship pre-loaded demos so anyone gets the "aha!" immediately, plus drag-and-drop JSON support—<strong>$0 hosting, $0 LLM bills, near-zero maintenance</strong>.</li>
+            </ol>
+            <p><em>Key guardrail:</em> The schema must stay clean and declarative (ingredients, step usages, vessels, archetype slots) so the viewer auto-layouts the Timeline and Dependency Tree reliably without asking an agent to hallucinate pixel coordinates.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ACT III                                                             -->
+    <!-- =================================================================== -->
+    <section id="act-3" class="act-section">
+      <div class="act-header">
+        <div class="act-kicker">Act III &middot; The Complexity Ladder &amp; The Pozole Test</div>
+        <h2 class="font-editorial act-title">Start With a Pot of Beans. Climb—or Branch Sideways.</h2>
+      </div>
+
+      <div class="editorial-note">
+        <div class="editorial-note-label">Why This Idea Clicked</div>
+        <p>Most cooking sites treat complexity as all-or-nothing: either a 20-minute weeknight hack or an intimidating 4-hour Sunday epic. Morgan proposed a progressive ramp—starting from a humble pot of salted dried beans and layering on aromatics, cured pork, oven crust, and crisp poultry one skill at a time. Then came the stress test: <em>does Mexican Pozole fit this same skeleton?</em> Testing it revealed the archetype is actually broader than "bean stews"—it’s <strong>Slow-Simmered Starch &amp; Pork Stews</strong>.</p>
+      </div>
+
+      <div class="dialogue-stack">
+        <article class="msg msg-human">
+          <div class="msg-head">
+            <span class="speaker"><span class="dot dot-human"></span> Morgan</span>
+            <span class="msg-tag font-mono">Turn 5</span>
+          </div>
+          <div class="prose">
+            <p>Definitely think that's interesting and possible.</p>
+            <p>Another angle to consider, which I think was maybe part of my original idea, is to show how to ramp up to cassoulet. Great cassoulet is complex but you don't have to start there. You can start with a pot of beans. Cook dried beans well and then maybe you add aromatics to the process. Comfortable with that and then you add meat or bones. You're basically at Red beans and rice now. A little more complexity and you get to cassoulet. Could either show the buildup as an explanatory approach or literally encourage people to start where they're comfortable.</p>
+          </div>
+        </article>
+
+        <article class="msg">
+          <div class="msg-head">
+            <span class="speaker"><span class="dot dot-ai"></span> Antigravity</span>
+            <span class="msg-tag font-mono">Response 5</span>
+          </div>
+          <div class="prose">
+            <p>That might actually be the sharpest hook of everything we’ve discussed so far. A <strong>Complexity Ladder</strong> turns a daunting classic like Cassoulet into a progressive skill ramp—where every rung is both an explanation of <em>why</em> the next layer exists <strong>and</strong> a completely real, delicious dish you can stop at and cook tonight:</p>
+            <ul>
+              <li><strong>Level 1 (Core):</strong> Creamy Pot of Beans &rarr; <em>overnight salting &amp; gentle bare-simmer</em></li>
+              <li><strong>Level 2 (+ Aromatics):</strong> Herbed Bistro Beans &rarr; <em>sweating onion, steeping &amp; discarding spent herbs</em></li>
+              <li><strong>Level 3 (+ Cured Meat &amp; Sausage):</strong> Smoky Sausage &amp; Bean Stew <em>(or jump laterally to Red Beans &amp; Rice!)</em> &rarr; <em>rendering fat, batch browning, lifting fond</em></li>
+              <li><strong>Level 4 (+ Oven Crust):</strong> Pork &amp; Sausage Oven Cassoulet &rarr; <em>divided stock + gelatin body, uncovered oven reduction</em></li>
+              <li><strong>Level 5 (+ Crisp Poultry):</strong> Traditional French Cassoulet &rarr; <em>multi-protein texture choreography (sear early, chill, nestle late)</em></li>
+            </ul>
+            <p>Suddenly every idea unifies onto <strong>two axes</strong> (Vertical Complexity L1&rarr;L5 + Horizontal Regional Cousins) plus the dynamic execution view for whichever rung you choose.</p>
+          </div>
+        </article>
+
+        <article class="msg msg-human">
+          <div class="msg-head">
+            <span class="speaker"><span class="dot dot-human"></span> Morgan</span>
+            <span class="msg-tag font-mono">Turn 6</span>
+          </div>
+          <div class="prose">
+            <p>Yes</p>
+            <p>Also does posole for this model?I think it could</p>
+          </div>
+        </article>
+
+        <article class="msg">
+          <div class="msg-head">
+            <span class="speaker"><span class="dot dot-ai"></span> Antigravity</span>
+            <span class="msg-tag font-mono">Response 6</span>
+          </div>
+          <div class="prose">
+            <p>Yes—<strong>pozole fits remarkably well</strong>, and testing it against the model actually makes the archetype <em>better</em>: it reveals the family isn’t just "bean stews," it’s <strong>Slow-Simmered Starch &amp; Pork Stews</strong>.</p>
+            <ul>
+              <li><strong>What stays identical:</strong> Overnight-soaked dried starch (<code>nixtamalized hominy</code> instead of beans) + slow-simmered pork + steeped-and-discarded whole aromatics + a rich, body-heavy broth.</li>
+              <li><strong>Where it bends the pattern (great teaching moments):</strong> Natural bone collagen from pork trotters/neck bones instead of Knox gelatin; toasted, rehydrated guajillo &amp; ancho chile purée instead of sautéed mirepoix/fond; and a bright raw garnish bar (cabbage, radish, lime) as the finishing foil.</li>
+            </ul>
+          </div>
+
+          <!-- ============================================================= -->
+          <!-- LIVE PROTOTYPE LAB 2 — COMPLEXITY LADDER & 3-WAY COUSINS      -->
+          <!-- ============================================================= -->
+          <section id="lab-2" class="lab-frame" aria-label="Lab 2: Bean and Pork Stew Complexity Ladder">
+            <div class="lab-top">
+              <div>
+                <div class="eyebrow" style="margin-bottom:2px;">Live Prototype Lab 2 &middot; Complexity Ladder &amp; Structural Cousins</div>
+                <h3 class="font-editorial lab-title">From a Pot of Beans to Cassoulet, Red Beans &amp; Pozole</h3>
+                <p class="lab-sub">Drag the slider from Level 1 to 5, flip X-Ray Roles, or switch sideways to Red Beans &amp; Rice or Pozole Rojo at Level 3.</p>
+              </div>
+              <div class="lab-controls">
+                <div class="seg-group" role="group" aria-label="Lab 2 view mode">
+                  <button id="lab2-mode-concrete" type="button" class="seg-btn is-active">Concrete Recipe</button>
+                  <button id="lab2-mode-xray" type="button" class="seg-btn">X-Ray Roles</button>
+                </div>
+                <div class="seg-group" role="group" aria-label="Lab 2 units">
+                  <button id="lab2-unit-us" type="button" class="seg-btn is-active">US</button>
+                  <button id="lab2-unit-metric" type="button" class="seg-btn">Metric</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Control Deck -->
+            <div class="ladder-deck">
+              <div class="ladder-row-top">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <span style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted-foreground,#675e53);">Skill &amp; Complexity</span>
+                  <input id="lab2-slider" type="range" min="1" max="5" step="1" value="1" style="width:165px;accent-color:var(--primary,#a8470a);cursor:pointer;" aria-label="Complexity level 1 to 5" />
+                  <span id="lab2-readout" class="badge tint-primary font-mono" style="font-weight:650;">Level 1 / 5</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;">
+                  <span style="color:var(--muted-foreground,#675e53);">Tradition:</span>
+                  <div class="seg-group">
+                    <button id="lab2-cousin-french" type="button" class="seg-btn is-active">French Spine (L1–L5)</button>
+                    <button id="lab2-cousin-nola" type="button" class="seg-btn">Red Beans &amp; Rice (L3)</button>
+                    <button id="lab2-cousin-pozole" type="button" class="seg-btn">Pozole Rojo (L3)</button>
+                  </div>
+                </div>
+              </div>
+              <div id="lab2-rungs" class="rung-grid"></div>
+            </div>
+
+            <!-- Dish Banner -->
+            <div id="lab2-banner" class="dish-banner"></div>
+
+            <!-- Live Growing Graph -->
+            <div class="panel" style="margin-bottom:14px;">
+              <div class="panel-head">
+                <div>
+                  <h4 id="lab2-graph-heading">Recipe Skeleton</h4>
+                  <p id="lab2-graph-sub" class="panel-sub"></p>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted-foreground,#675e53);">
+                  <span style="display:inline-flex;align-items:center;gap:5px;"><span class="legend-dot" style="background:var(--primary,#a8470a);"></span> Added here</span>
+                  <span style="display:inline-flex;align-items:center;gap:5px;"><span class="legend-dot" style="background:var(--chart-2,#2563eb);"></span> Inherited</span>
+                  <span style="display:inline-flex;align-items:center;gap:5px;"><span class="legend-dot" style="border:1px dashed var(--muted-foreground,#675e53);"></span> Higher rungs (click to unlock)</span>
+                </div>
+              </div>
+              <div class="tl-scroll thin-scroll" style="padding:14px;">
+                <div style="min-width:900px;">
+                  <div class="dag-cols">
+                    <div>1. Inputs</div>
+                    <div>2. Prep &amp; Sear</div>
+                    <div>3. Pot &amp; Aromatics</div>
+                    <div>4. Finish &amp; Serve</div>
+                  </div>
+                  <svg id="lab2-svg" viewBox="0 0 1000 440" style="width:100%;height:auto;display:block;user-select:none;" role="img" aria-label="Progressive bean and pork stew dependency graph"></svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3-Way Cousin Table -->
+            <div id="lab2-compare" class="panel hidden" style="margin-bottom:14px;"></div>
+
+            <!-- Tailored Cookable Recipe -->
+            <div class="split-grid ratio-5-7">
+              <aside class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h4 id="lab2-ing-title">Ingredients</h4>
+                    <p id="lab2-ing-sub" class="panel-sub">Hover or click a step to spotlight its quantities</p>
+                  </div>
+                  <span id="lab2-ing-count" class="badge tint-muted font-mono"></span>
+                </div>
+                <div id="lab2-ing-list" class="panel-body" style="padding:10px;"></div>
+              </aside>
+
+              <section class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h4 id="lab2-method-title">Cook This Tonight</h4>
+                    <p class="panel-sub">Hover or click any step to highlight its exact ingredients</p>
+                  </div>
+                  <span id="lab2-time-badge" class="badge tint-primary font-mono"></span>
+                </div>
+                <div id="lab2-steps-list" class="panel-body"></div>
+              </section>
+            </div>
+          </section>
+        </article>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ACT IV                                                              -->
+    <!-- =================================================================== -->
+    <section id="act-4" class="act-section">
+      <div class="act-header">
+        <div class="act-kicker">Act IV &middot; Triangulation &amp; The Shape of the Thing</div>
+        <h2 class="font-editorial act-title">One Tool or a Suite? Comparing Variations &amp; Framing the Interactive Essay</h2>
+      </div>
+
+      <div class="editorial-note">
+        <div class="editorial-note-label">Bringing It All Together</div>
+        <p>With four compelling UX concepts on the table, the final stretch of the conversation tackles product scoping: adding one last real-world cooking habit—<strong>triangulating multiple recipes of the same dish</strong> to discover what’s non-negotiable vs. flexible—and deciding how all of these views cohere into a single, finishable flagship essay (with a clean path to a reusable open tool).</p>
+      </div>
+
+      <div class="dialogue-stack">
+        <article class="msg msg-human">
+          <div class="msg-head">
+            <span class="speaker"><span class="dot dot-human"></span> Morgan</span>
+            <span class="msg-tag font-mono">Turn 7</span>
+          </div>
+          <div class="prose">
+            <p>I think that feels pretty good. Another option (and we definitely need to consider what's one tool and what's a suite of things) is taking variations on eg cassoulet and showing what's different and how they work. Sometimes when I learn a dish I read a few different recipes and see how they vary and figure out what matters to the dish and what's flexible, both in ingredients and method.</p>
+          </div>
+        </article>
+
+        <article class="msg">
+          <div class="msg-head">
+            <span class="speaker"><span class="dot dot-ai"></span> Antigravity</span>
+            <span class="msg-tag font-mono">Response 7</span>
+          </div>
+          <div class="prose">
+            <p>That’s actually how most experienced home cooks learn a new dish—nobody trusts a single recipe blindly; you read three or four versions to figure out <strong>what defines the dish (invariants)</strong> versus <strong>what’s just one chef’s preference (variables)</strong>. Cassoulet is a textbook example: breadcrumbs vs. pure collagen crust, pork rinds vs. Knox gelatin, tomato vs. no tomato, duck confit vs. fresh seared thighs.</p>
+            <p>Looking at all four UX ideas side by side reveals that <strong>Recipe Diff / Triangulation</strong> and <strong>Structural Cousins</strong> are actually the <em>same comparison component</em> at two zoom levels:</p>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Mode</th>
+                    <th>Question It Answers</th>
+                    <th>Scope</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1. Dynamic Cook View</strong></td>
+                    <td><em>"How do I read and cook <strong>this</strong> recipe cleanly?"</em></td>
+                    <td>Single recipe</td>
+                  </tr>
+                  <tr>
+                    <td><strong>2. Recipe Diff / Triangulation</strong></td>
+                    <td><em>"What <strong>matters</strong> in this dish vs. what’s flexible?"</em></td>
+                    <td>2–4 versions of the <strong>same dish</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>3. Structural Cousins</strong></td>
+                    <td><em>"What <strong>other dishes</strong> share this skeleton?"</em></td>
+                    <td>2–4 dishes on the <strong>same archetype</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>4. Complexity Ladder</strong></td>
+                    <td><em>"Where can I <strong>start</strong> and how do I ramp up?"</em></td>
+                    <td>Guided progressive skill ramp</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+
+        <article class="msg msg-human">
+          <div class="msg-head">
+            <span class="speaker"><span class="dot dot-human"></span> Morgan</span>
+            <span class="msg-tag font-mono">Turn 8</span>
+          </div>
+          <div class="prose">
+            <p>I think probably the essay, although the to maybe seems easier to get to an MVP. I do kind of think the recipe comparison might be part of the essay when done well though. Compare specific chosen versions of the recipe to explain how it works and what's important. The feature could be available in the tool version though</p>
+          </div>
+        </article>
+
+        <article class="msg">
+          <div class="msg-head">
+            <span class="speaker"><span class="dot dot-ai"></span> Antigravity</span>
+            <span class="msg-tag font-mono">Response 8</span>
+          </div>
+          <div class="prose">
+            <p>That resolves the "essay vs. tool" tension cleanly—because <strong>both are built from the exact same 3 modular components</strong> backed by one Recipe Graph JSON format: (1) Dynamic Recipe View, (2) Interactive Dependency Graph + Complexity Ladder, and (3) Recipe Comparison / Diff.</p>
+            <h3>The 5-Beat Interactive Essay Blueprint</h3>
+            <ol>
+              <li><strong>The Friction (Dynamic Cook View):</strong> Let the reader feel step-local quantities on Kenji’s Cassoulet immediately.</li>
+              <li><strong>The Skeleton (Dependency Tree + X-Ray):</strong> Collapse 17 ingredients into 4 streams and reveal the culinary job of each.</li>
+              <li><strong>What Actually Matters? (Triangulating 3 Cassoulets):</strong> Compare <em>Serious Eats</em>, <em>Julia Child</em>, and <em>Traditional Castelnaudary</em> to separate invariants from chef debates.</li>
+              <li><strong>Where to Start (Complexity Ladder):</strong> Scrub from a 2-ingredient Pot of Beans up to Level 5—or stop at any rung and cook tonight.</li>
+              <li><strong>Breaking Out of the Recipe (Structural Cousins):</strong> Branch sideways at Level 3 into <em>Red Beans &amp; Rice</em> and <em>Pozole Rojo</em>—ending with an open schema &amp; BYOA viewer for readers who want to try their own recipes.</li>
+            </ol>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="doc-footer">
+      <span>Self-contained interactive overview &middot; Works completely offline in any browser</span>
+      <span>Built from a live design session exploring dynamic recipes &amp; culinary pedagogy</span>
+    </footer>
+
+  </div>
+
+  <!-- Shared Tooltip for Lab 1 -->
+  <div id="lab1-tooltip"></div>
+
+  <script>
+    // =========================================================================
+    // LAB 1: FOUR-VIEW CASSOULET UX PROTOTYPE LAB (Isolated IIFE)
+    // =========================================================================
+    (function initLab1() {
+      const RECIPE = {
+        ingredients: [
+          { id: "beans", name: "Dried cannellini beans", short: "cannellini beans", us: "1 lb", metric: "454 g", prep: "", group: "Beans & Broth" },
+          { id: "salt", name: "Diamond Crystal kosher salt", short: "kosher salt", us: "3 tbsp", metric: "27 g", prep: "half by volume for table salt", group: "Beans & Broth" },
+          { id: "stock", name: "Unsalted chicken stock, divided", short: "chicken stock", us: "5 cups", metric: "1.2 L", prep: "divided: 4 cups + 1 cup", group: "Beans & Broth" },
+          { id: "gelatin", name: "Unflavored gelatin (e.g., Knox)", short: "unflavored gelatin", us: "3 packets (3/4 oz)", metric: "21 g (3 packets)", prep: "optional — builds rich crust", group: "Beans & Broth" },
+          { id: "duck_fat", name: "Duck fat", short: "duck fat", us: "2 tbsp", metric: "30 ml", prep: "optional", group: "Meats & Fat" },
+          { id: "salt_pork", name: "Salt pork", short: "salt pork", us: "8 oz (~1¼ cups)", metric: "227 g", prep: "cut into 3/4-inch cubes", group: "Meats & Fat" },
+          { id: "pork_shoulder", name: "Boneless pork shoulder", short: "pork shoulder", us: "8 oz", metric: "227 g", prep: "cut into 1-inch cubes", group: "Meats & Fat" },
+          { id: "poultry", name: "Chicken thighs, duck legs, or duck confit", short: "chicken or duck", us: "4 pieces", metric: "4 pieces", prep: "skin-on, bone-in", group: "Meats & Fat" },
+          { id: "pepper", name: "Freshly ground black pepper", short: "black pepper", us: "To taste", metric: "To taste", prep: "no salt on poultry", group: "Meats & Fat" },
+          { id: "sausage", name: "Garlic sausage", short: "garlic sausage", us: "1 lb", metric: "454 g", prep: "cut into 2–4 segments if large", group: "Meats & Fat" },
+          { id: "onion", name: "Large onion", short: "onion", us: "1 large (12 oz)", metric: "340 g (~1½ cups)", prep: "finely diced", group: "Aromatics & Herbs" },
+          { id: "carrot", name: "Medium carrot", short: "carrot", us: "1 medium (4 oz)", metric: "113 g", prep: "unpeeled, 3-inch sections", group: "Aromatics & Herbs" },
+          { id: "celery", name: "Celery", short: "celery", us: "2 ribs (6½ oz)", metric: "188 g", prep: "cut into 3-inch sections", group: "Aromatics & Herbs" },
+          { id: "garlic", name: "Whole head of garlic", short: "whole garlic head", us: "1 whole head (2¾ oz)", metric: "80 g (1 head)", prep: "stays in pot", group: "Aromatics & Herbs" },
+          { id: "parsley", name: "Flat-leaf parsley", short: "parsley", us: "4 sprigs", metric: "4 sprigs", prep: "whole sprigs", group: "Aromatics & Herbs" },
+          { id: "bay_leaves", name: "Bay leaves", short: "bay leaves", us: "2 leaves", metric: "2 leaves", prep: "", group: "Aromatics & Herbs" },
+          { id: "cloves", name: "Whole cloves", short: "cloves", us: "6 cloves", metric: "6 cloves", prep: "", group: "Aromatics & Herbs" }
+        ],
+        steps: [
+          {
+            num: 1, title: "Brine & Soak Beans Overnight", phase: "Night Before", passiveLabel: "8–12 hr soak", vessel: "Large bowl",
+            pantryNote: { us: "3 quarts water (not in main list)", metric: "2.8 L water (not in main list)" },
+            uses: [{ id: "beans", role: "Soak & rinse", us: "1 lb", metric: "454 g" }, { id: "salt", role: "Dissolve in soak", us: "3 tbsp", metric: "27 g" }],
+            segments: [
+              "In a large bowl, cover ", { ids: ["beans"], text: "beans", qtyUs: "1 lb", qtyMetric: "454 g" },
+              " with ", { pantry: true, text: "water", qtyUs: "3 qt", qtyMetric: "2.8 L" },
+              " and add ", { ids: ["salt"], text: "salt", qtyUs: "3 tbsp", qtyMetric: "27 g" },
+              ". Stir to combine, then let stand at room temperature overnight. Drain and rinse ",
+              { ids: ["beans"], text: "beans", qtyUs: "soaked", qtyMetric: "soaked" }, "; set aside."
+            ]
+          },
+          {
+            num: 2, title: "Bloom Gelatin & Brown Pork", phase: "Sear & Prep", passiveLabel: "Preheat 325°F", vessel: "Measuring cup + Dutch oven → Bowl",
+            uses: [
+              { id: "stock", role: "Part 1 of 2", us: "4 cups (of 5)", metric: "946 ml (of 1.2 L)" },
+              { id: "gelatin", role: "Sprinkle on stock", us: "3 packets", metric: "21 g" },
+              { id: "duck_fat", role: "Heat (optional)", us: "2 tbsp", metric: "30 ml" },
+              { id: "salt_pork", role: "Brown 9 min", us: "8 oz", metric: "227 g" },
+              { id: "pork_shoulder", role: "Brown 9 min", us: "8 oz", metric: "227 g" }
+            ],
+            segments: [
+              "Adjust oven rack to lower-middle position and preheat oven to 325°F (160°C). Place ",
+              { ids: ["stock"], text: "stock", qtyUs: "4 cups", qtyMetric: "946 ml", note: "Reserve remaining 1 cup for Step 6" },
+              " in a large liquid measuring cup and sprinkle ", { ids: ["gelatin"], text: "gelatin", qtyUs: "3 packets", qtyMetric: "21 g" },
+              " (if using) over top. Set aside. In a large Dutch oven, heat ", { ids: ["duck_fat"], text: "duck fat", qtyUs: "2 tbsp", qtyMetric: "30 ml" },
+              " (if using), ", { ids: ["salt_pork"], text: "salt pork", qtyUs: "8 oz · ¾\" cubes", qtyMetric: "227 g · 2cm" },
+              ", and ", { ids: ["pork_shoulder"], text: "pork shoulder", qtyUs: "8 oz · 1\" cubes", qtyMetric: "227 g · 2.5cm" },
+              " and cook over high heat, stirring occasionally, until browned all over, about 9 minutes. Transfer with a slotted spoon to a large bowl, leaving rendered fat in pot."
+            ]
+          },
+          {
+            num: 3, title: "Sear Chicken or Duck Skin-Side Down", phase: "Sear & Prep", passiveLabel: "Cool on plate", vessel: "Dutch oven → Plate",
+            uses: [{ id: "poultry", role: "Brown skin-side 6–8m", us: "4 pieces", metric: "4 pieces" }, { id: "pepper", role: "Season (no salt!)", us: "To taste", metric: "To taste" }],
+            segments: [
+              "Season ", { ids: ["poultry"], text: "chicken or duck thighs", qtyUs: "4 pieces", qtyMetric: "4 pieces" },
+              " with ", { ids: ["pepper"], text: "pepper", qtyUs: "to taste", qtyMetric: "to taste" },
+              " (do not add salt) and place skin side down in Dutch oven. Cook without moving until well-browned, 6 to 8 minutes. Transfer to a plate and let cool to room temperature."
+            ]
+          },
+          {
+            num: 4, title: "Brown Garlic Sausages & Drain Fat", phase: "Sear & Prep", passiveLabel: null, vessel: "Dutch oven → Bowl with pork",
+            uses: [
+              { id: "sausage", role: "Brown 2m/side", us: "1 lb", metric: "454 g" },
+              { id: "salt_pork", role: "In holding bowl", us: "reserved", metric: "reserved" },
+              { id: "pork_shoulder", role: "In holding bowl", us: "reserved", metric: "reserved" }
+            ],
+            segments: [
+              "Add ", { ids: ["sausage"], text: "sausages", qtyUs: "1 lb", qtyMetric: "454 g" },
+              " to Dutch oven and cook, turning occasionally, until well-browned, about 2 minutes per side. Transfer to bowl with ",
+              { ids: ["salt_pork", "pork_shoulder"], text: "salt pork", qtyUs: "from Step 2", qtyMetric: "from Step 2" },
+              ". Drain all but 2 tablespoons fat from pot."
+            ]
+          },
+          {
+            num: 5, title: "Sweat Onion & Simmer Beans with Aromatics", phase: "Stovetop Simmer", passiveLabel: "20 min simmer", vessel: "Dutch oven (stovetop)",
+            uses: [
+              { id: "onion", role: "Sweat 4 min", us: "1 large (12 oz)", metric: "340 g" },
+              { id: "beans", role: "Add drained", us: "1 lb soaked", metric: "454 g soaked" },
+              { id: "carrot", role: "Steep whole", us: "1 medium", metric: "113 g" },
+              { id: "celery", role: "Steep whole", us: "2 ribs", metric: "188 g" },
+              { id: "garlic", role: "Whole head", us: "1 head", metric: "80 g" },
+              { id: "parsley", role: "Steep", us: "4 sprigs", metric: "4 sprigs" },
+              { id: "bay_leaves", role: "Steep", us: "2 leaves", metric: "2 leaves" },
+              { id: "cloves", role: "Steep", us: "6 cloves", metric: "6 cloves" },
+              { id: "stock", role: "Bloom mixture", us: "4 cups (Step 2)", metric: "946 ml (Step 2)" },
+              { id: "gelatin", role: "Bloom mixture", us: "3 packets (Step 2)", metric: "21 g (Step 2)" }
+            ],
+            segments: [
+              "Add ", { ids: ["onion"], text: "onion", qtyUs: "1 large · diced", qtyMetric: "340 g · diced" },
+              " to Dutch oven and cook, scraping up browned bits from bottom, until translucent (~4 min). Add ",
+              { ids: ["beans"], text: "drained beans", qtyUs: "1 lb soaked", qtyMetric: "454 g soaked" }, ", ",
+              { ids: ["carrot"], text: "carrot", qtyUs: "1 medium", qtyMetric: "113 g" }, ", ",
+              { ids: ["celery"], text: "celery", qtyUs: "2 ribs", qtyMetric: "188 g" }, ", ",
+              { ids: ["garlic"], text: "garlic", qtyUs: "1 whole head", qtyMetric: "80 g head" }, ", ",
+              { ids: ["parsley"], text: "parsley", qtyUs: "4 sprigs", qtyMetric: "4 sprigs" }, ", ",
+              { ids: ["bay_leaves"], text: "bay leaves", qtyUs: "2", qtyMetric: "2" }, ", ",
+              { ids: ["cloves"], text: "cloves", qtyUs: "6", qtyMetric: "6" }, ", and ",
+              { ids: ["stock", "gelatin"], text: "stock/gelatin mixture", qtyUs: "4 cups + 3 pkts", qtyMetric: "946 ml + 21 g", note: "Bloomed in Step 2" },
+              ". Bring to a simmer, reduce to low, cover, and cook until beans slightly soften but retain a bite, about 20 minutes."
+            ]
+          },
+          {
+            num: 6, title: "Discard Aromatics, Fold in Pork & First Bake", phase: "Oven Bake I", passiveLabel: "1 hr 30 min bake", vessel: "Fridge + Dutch oven (325°F)",
+            uses: [
+              { id: "poultry", role: "Refrigerate until S7", us: "4 seared pieces", metric: "4 seared pieces", status: "hold" },
+              { id: "carrot", role: "Remove & discard", us: "discard", metric: "discard", status: "discard" },
+              { id: "celery", role: "Remove & discard", us: "discard", metric: "discard", status: "discard" },
+              { id: "parsley", role: "Remove & discard", us: "discard", metric: "discard", status: "discard" },
+              { id: "bay_leaves", role: "Remove & discard", us: "discard", metric: "discard", status: "discard" },
+              { id: "cloves", role: "Remove & discard", us: "discard", metric: "discard", status: "discard" },
+              { id: "salt_pork", role: "Stir into beans", us: "8 oz browned", metric: "227 g browned" },
+              { id: "pork_shoulder", role: "Stir into beans", us: "8 oz browned", metric: "227 g browned" },
+              { id: "sausage", role: "Stir into beans", us: "1 lb browned", metric: "454 g browned" },
+              { id: "stock", role: "Part 2 of 2 (@45m)", us: "1 cup remaining", metric: "237 ml remaining" }
+            ],
+            segments: [
+              "Cover cooled ", { ids: ["poultry"], text: "chicken or duck", qtyUs: "from Step 3", qtyMetric: "from Step 3" },
+              " and transfer to refrigerator. Using tongs, remove ",
+              { ids: ["carrot"], text: "carrots", qtyUs: "discard", qtyMetric: "discard", discard: true }, ", ",
+              { ids: ["celery"], text: "celery", qtyUs: "discard", qtyMetric: "discard", discard: true }, ", ",
+              { ids: ["parsley"], text: "parsley", qtyUs: "discard", qtyMetric: "discard", discard: true }, ", ",
+              { ids: ["bay_leaves"], text: "bay leaves", qtyUs: "discard", qtyMetric: "discard", discard: true }, ", and ",
+              { ids: ["cloves"], text: "cloves", qtyUs: "discard", qtyMetric: "discard", discard: true },
+              " from pot and discard (leave whole garlic head in!). Add ",
+              { ids: ["salt_pork", "pork_shoulder"], text: "pork", qtyUs: "8 oz salt + 8 oz shoulder", qtyMetric: "227 g + 227 g" },
+              " and ", { ids: ["sausage"], text: "sausages", qtyUs: "1 lb", qtyMetric: "454 g" },
+              " to pot and stir. Transfer to oven and cook, uncovered, adding ",
+              { ids: ["stock"], text: "remaining stock", qtyUs: "1 cup", qtyMetric: "237 ml", note: "Pour down side at ~45 min" },
+              " halfway through, until a thin crust forms on top, about 1 hour 30 minutes."
+            ]
+          },
+          {
+            num: 7, title: "Break Crust, Nestle Poultry & Finish Bake", phase: "Oven Bake II", passiveLabel: "1 hr 30 min (break ×3)", vessel: "Dutch oven → Serve",
+            uses: [{ id: "poultry", role: "Nestle skin-side up", us: "4 pieces (chilled)", metric: "4 pieces (chilled)" }],
+            segments: [
+              "Break crust with a spoon and shake pot gently to redistribute. Nestle ",
+              { ids: ["poultry"], text: "chicken or duck", qtyUs: "4 pieces (from fridge)", qtyMetric: "4 pieces (from fridge)" },
+              " into the Dutch oven, skin side up. Return to oven and continue cooking, breaking and shaking crust every 30 minutes, until deep brown and thick, an additional 1 hour 30 minutes. Serve immediately."
+            ]
+          }
+        ]
+      };
+
+      const ING_MAP = Object.fromEntries(RECIPE.ingredients.map(i => [i.id, i]));
+      const state = {
+        activeTab: "scroll", unit: "us", checked: new Set(),
+        scrollActiveStep: 1, scrollLayoutMode: "inplace", scrollMobileDrawerOpen: false,
+        inlineMode: "hover", hoverStep: null, hoverIngIds: new Set(), pinnedIngId: null,
+        selectedBlockId: "t-simmer", selectedNodeId: "n-bake1", hoveredNodeId: null
+      };
+
+      const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      const qty = ing => state.unit === "us" ? ing.us : ing.metric;
+      const useQty = u => state.unit === "us" ? u.us : u.metric;
+      const segQty = seg => state.unit === "us" ? seg.qtyUs : seg.qtyMetric;
+      const stepsUsing = id => RECIPE.steps.filter(s => s.uses.some(u => u.id === id)).map(s => s.num);
+      const lastStepUsing = id => { const s = stepsUsing(id); return s.length ? s[s.length - 1] : 0; };
+
+      function renderSegments(step, opts = {}) {
+        const { showChips = "off", interactive = false } = opts;
+        return step.segments.map((seg, idx) => {
+          if (typeof seg === "string") return esc(seg);
+          if (seg.pantry) {
+            const q = segQty(seg);
+            return showChips === "always"
+              ? `<strong>${esc(seg.text)}</strong><span class="inline-qty">${esc(q)}</span>`
+              : `<strong>${esc(seg.text)}</strong> <span class="font-mono" style="font-size:12px;color:var(--muted-foreground,#675e53)">(${esc(q)})</span>`;
+          }
+          const chip = showChips === "always" ? `<span class="inline-qty">${esc(segQty(seg))}</span>` : "";
+          return `<span class="ing-token ${seg.discard ? "is-discard" : ""}" ${interactive ? `data-token-ids="${seg.ids.join(",")}" data-step="${step.num}" data-seg="${idx}"` : ""}>${esc(seg.text)}</span>${chip}`;
+        }).join("");
+      }
+
+      let scrollCleanup = null;
+
+      function updateChrome() {
+        document.getElementById("lab1-unit-us").classList.toggle("is-active", state.unit === "us");
+        document.getElementById("lab1-unit-metric").classList.toggle("is-active", state.unit === "metric");
+        document.querySelectorAll(".l1-tab").forEach(btn => {
+          const active = btn.dataset.l1tab === state.activeTab;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-selected", String(active));
+        });
+      }
+
+      function renderScroll() {
+        document.getElementById("lab1-desc").innerHTML =
+          `<strong>Scroll-Spy Rail:</strong> Scroll the method on the right (or click any step). The sticky sidebar highlights only the active ingredients with step-local amounts and dims completed items.`;
+        document.getElementById("lab1-controls").innerHTML = `
+          <span>Sidebar order:</span>
+          <div class="seg-group">
+            <button id="l1-inplace" type="button" class="seg-btn ${state.scrollLayoutMode === "inplace" ? "is-active" : ""}">In-Place</button>
+            <button id="l1-float" type="button" class="seg-btn ${state.scrollLayoutMode === "float" ? "is-active" : ""}">Float Active to Top</button>
+          </div>
+        `;
+        document.getElementById("l1-inplace").onclick = () => { state.scrollLayoutMode = "inplace"; renderScroll(); };
+        document.getElementById("l1-float").onclick = () => { state.scrollLayoutMode = "float"; renderScroll(); };
+
+        document.getElementById("lab1-stage").innerHTML = `
+          <div class="mobile-bar">
+            <button id="l1-mob-toggle" type="button" class="mobile-bar-btn">
+              <div style="min-width:0;flex:1;">
+                <div id="l1-mob-title" style="font-size:12.5px;font-weight:650;">Step 1 Ingredients</div>
+                <div id="l1-mob-sum" style="font-size:12px;color:var(--muted-foreground,#675e53);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+              </div>
+              <span id="l1-mob-chev" style="font-size:12px;font-weight:600;color:var(--primary,#a8470a);">${state.scrollMobileDrawerOpen ? "Collapse" : "Expand"}</span>
+            </button>
+            <div id="l1-mob-list" class="mobile-bar-list thin-scroll ${state.scrollMobileDrawerOpen ? "" : "hidden"}"></div>
+          </div>
+
+          <div class="split-grid ratio-5-7">
+            <aside class="panel panel-fixed desktop-only">
+              <div class="panel-head">
+                <div><h4>Ingredients</h4><p id="l1-rail-sub" class="panel-sub"></p></div>
+                <span id="l1-step-badge" class="badge tint-primary font-mono" style="font-weight:600;">Step 1 of 7</span>
+              </div>
+              <div id="l1-ing-rail" class="panel-scroll thin-scroll"></div>
+            </aside>
+            <section class="panel panel-fixed">
+              <div class="panel-head">
+                <h4>Method — Scroll or Click a Step</h4>
+                <div id="l1-step-pills" class="jump-pills"></div>
+              </div>
+              <div id="l1-method-scroll" class="panel-scroll thin-scroll" style="padding:15px;">
+                ${RECIPE.steps.map(s => `
+                  <article id="l1-step-${s.num}" class="step-card">
+                    <div class="step-top">
+                      <div class="step-title-row">
+                        <span class="font-editorial step-num">${s.num}</span>
+                        <h5 class="step-title">${esc(s.title)}</h5>
+                      </div>
+                      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                        <span class="badge tint-muted">${esc(s.phase)}</span>
+                        ${s.passiveLabel ? `<span class="badge tint-muted font-mono">${esc(s.passiveLabel)}</span>` : ""}
+                      </div>
+                    </div>
+                    <p class="step-text step-indent">${renderSegments(s)}</p>
+                    <div class="step-foot step-indent">
+                      <span>Vessel: <strong style="color:var(--foreground,#1e1a16);">${esc(s.vessel)}</strong></span>
+                      ${s.pantryNote ? `<span>&middot;</span><span class="badge tint-warning">+ ${esc(state.unit === "us" ? s.pantryNote.us : s.pantryNote.metric)}</span>` : ""}
+                    </div>
+                  </article>
+                `).join("")}
+                <div class="end-spacer">End of recipe — Serve immediately with crusty bread &amp; crisp green salad.</div>
+              </div>
+            </section>
+          </div>
+        `;
+
+        const scroller = document.getElementById("l1-method-scroll");
+        document.getElementById("l1-step-pills").innerHTML = RECIPE.steps.map(s =>
+          `<button data-l1jump="${s.num}" type="button" class="jump-btn l1-jump font-mono">${s.num}</button>`
+        ).join("");
+        document.querySelectorAll(".l1-jump").forEach(btn => {
+          btn.onclick = () => {
+            const n = Number(btn.dataset.l1jump);
+            state.scrollActiveStep = n;
+            updateScrollState();
+            const el = document.getElementById(`l1-step-${n}`);
+            if (el) scroller.scrollTo({ top: el.offsetTop - 16, behavior: "smooth" });
+          };
+        });
+        RECIPE.steps.forEach(s => {
+          const el = document.getElementById(`l1-step-${s.num}`);
+          if (el) el.onclick = () => { state.scrollActiveStep = s.num; updateScrollState(); };
+        });
+        document.getElementById("l1-mob-toggle").onclick = () => {
+          state.scrollMobileDrawerOpen = !state.scrollMobileDrawerOpen;
+          document.getElementById("l1-mob-list").classList.toggle("hidden", !state.scrollMobileDrawerOpen);
+          document.getElementById("l1-mob-chev").textContent = state.scrollMobileDrawerOpen ? "Collapse" : "Expand";
+        };
+
+        let raf = null;
+        const onScroll = () => {
+          if (raf) return;
+          raf = requestAnimationFrame(() => {
+            raf = null;
+            const focalY = scroller.scrollTop + scroller.clientHeight * 0.28;
+            let best = 1, bestDist = Infinity;
+            for (const s of RECIPE.steps) {
+              const el = document.getElementById(`l1-step-${s.num}`);
+              if (!el) continue;
+              const d = Math.abs(el.offsetTop + Math.min(el.offsetHeight * 0.35, 70) - focalY);
+              if (d < bestDist) { bestDist = d; best = s.num; }
+            }
+            if (best !== state.scrollActiveStep) { state.scrollActiveStep = best; updateScrollState(); }
+          });
+        };
+        scroller.addEventListener("scroll", onScroll, { passive: true });
+        scrollCleanup = () => scroller.removeEventListener("scroll", onScroll);
+        updateScrollState();
+      }
+
+      function updateScrollState() {
+        const stepNum = state.scrollActiveStep;
+        const step = RECIPE.steps.find(s => s.num === stepNum);
+        const useMap = new Map(step.uses.map(u => [u.id, u]));
+
+        RECIPE.steps.forEach(s => {
+          const el = document.getElementById(`l1-step-${s.num}`);
+          if (el) el.className = "step-card" + (s.num === stepNum ? " is-active" : s.num < stepNum ? " is-past" : "");
+        });
+        document.querySelectorAll(".l1-jump").forEach(b => b.classList.toggle("is-active", Number(b.dataset.l1jump) === stepNum));
+        const badge = document.getElementById("l1-step-badge");
+        if (badge) badge.textContent = `Step ${stepNum} of 7`;
+        const sub = document.getElementById("l1-rail-sub");
+        if (sub) sub.textContent = `${step.uses.length} active in Step ${stepNum} · ${step.title}`;
+
+        const activeItems = RECIPE.ingredients.filter(i => useMap.has(i.id));
+        const mt = document.getElementById("l1-mob-title"), ms = document.getElementById("l1-mob-sum");
+        if (mt) mt.textContent = `Step ${stepNum}: ${activeItems.length} ingredients active`;
+        if (ms) ms.textContent = activeItems.map(i => `${i.short} (${useQty(useMap.get(i.id))})`).join(" · ");
+
+        const renderRow = ing => {
+          const use = useMap.get(ing.id), chk = state.checked.has(ing.id);
+          const past = !use && lastStepUsing(ing.id) < stepNum;
+          const disc = use && use.status === "discard", hold = use && use.status === "hold";
+          let cls = "ing-row " + (use ? (disc ? "is-discard" : hold ? "is-hold" : "is-hit") : past ? "is-past" : "is-upcoming");
+          return `
+            <div class="${cls}" data-active="${use ? "true" : "false"}">
+              <input type="checkbox" class="l1-chk" style="margin-top:3px;accent-color:var(--primary,#a8470a);cursor:pointer;" data-id="${ing.id}" ${chk ? "checked" : ""} aria-label="Check ${esc(ing.name)}" />
+              <div class="ing-main l1-ijump" data-id="${ing.id}">
+                <div class="ing-top">
+                  <span class="ing-name ${chk ? "checked" : ""}">${esc(ing.name)}</span>
+                  <span class="ing-qty font-mono ${use ? "is-bold" : ""}">${esc(qty(ing))}</span>
+                </div>
+                ${ing.prep ? `<div class="ing-sub"><span>${esc(ing.prep)}</span></div>` : ""}
+                ${use ? `<div class="ing-action-row"><span class="badge font-mono ${disc ? "badge-error" : "badge-primary"}">${esc(useQty(use))}</span><span>${esc(use.role)}</span></div>` : ""}
+              </div>
+            </div>`;
+        };
+
+        const rail = document.getElementById("l1-ing-rail");
+        if (rail) {
+          if (state.scrollLayoutMode === "float") {
+            const rest = RECIPE.ingredients.filter(i => !useMap.has(i.id));
+            rail.innerHTML = `<div class="group-label" style="color:var(--primary,#a8470a);">Needed in Step ${stepNum} (${activeItems.length})</div>`
+              + activeItems.map(renderRow).join("")
+              + (step.pantryNote ? `<div class="pantry-callout tint-warning"><strong>Step-only pantry item:</strong> ${esc(state.unit === "us" ? step.pantryNote.us : step.pantryNote.metric)}</div>` : "")
+              + `<div class="group-label" style="margin-top:8px;border-top:1px solid var(--border,#e4ddd1);padding-top:8px;">Other Ingredients (${rest.length})</div>`
+              + rest.map(renderRow).join("");
+          } else {
+            rail.innerHTML = ["Beans & Broth", "Meats & Fat", "Aromatics & Herbs"].map(g =>
+              `<div style="margin-bottom:6px;"><div class="group-label">${g}</div>${RECIPE.ingredients.filter(i => i.group === g).map(renderRow).join("")}</div>`
+            ).join("") + (step.pantryNote ? `<div class="pantry-callout tint-warning"><strong>Step ${stepNum} pantry addition:</strong> ${esc(state.unit === "us" ? step.pantryNote.us : step.pantryNote.metric)}</div>` : "");
+            const first = rail.querySelector(".ing-row[data-active='true']");
+            if (first) {
+              const rr = rail.getBoundingClientRect(), er = first.getBoundingClientRect();
+              if (er.top < rr.top + 8 || er.bottom > rr.bottom - 8) first.scrollIntoView({ block: "nearest", behavior: "smooth" });
+            }
+          }
+        }
+        const ml = document.getElementById("l1-mob-list");
+        if (ml) ml.innerHTML = activeItems.map(renderRow).join("");
+
+        document.querySelectorAll(".l1-chk").forEach(cb => {
+          cb.onchange = e => { const id = e.target.dataset.id; if (e.target.checked) state.checked.add(id); else state.checked.delete(id); updateScrollState(); };
+        });
+        document.querySelectorAll(".l1-ijump").forEach(el => {
+          el.onclick = () => {
+            const st = stepsUsing(el.dataset.id); if (!st.length) return;
+            const next = st.find(n => n > state.scrollActiveStep) || st[0];
+            state.scrollActiveStep = next; updateScrollState();
+            const c = document.getElementById(`l1-step-${next}`), sc = document.getElementById("l1-method-scroll");
+            if (c && sc) sc.scrollTo({ top: c.offsetTop - 16, behavior: "smooth" });
+          };
+        });
+      }
+
+      function renderHover() {
+        document.getElementById("lab1-desc").innerHTML =
+          `<strong>Hover &amp; Inline Peek:</strong> Hover any step or underlined phrase (try <u>stock/gelatin mixture</u> in Step 5 or <u>pork</u> in Step 6) to spotlight source quantities. Click an ingredient on the left to pin its lifecycle.`;
+        document.getElementById("lab1-controls").innerHTML = `
+          <span>Quantity display:</span>
+          <div class="seg-group">
+            ${[["off", "Sidebar Only"], ["hover", "Tooltip + Sidebar"], ["always", "Always Inline"]].map(([v, l]) =>
+              `<button data-imode="${v}" type="button" class="seg-btn l1-imode ${state.inlineMode === v ? "is-active" : ""}">${l}</button>`
+            ).join("")}
+          </div>`;
+        document.querySelectorAll(".l1-imode").forEach(b => { b.onclick = () => { state.inlineMode = b.dataset.imode; renderHover(); }; });
+
+        document.getElementById("lab1-stage").innerHTML = `
+          <div class="split-grid ratio-4-8">
+            <aside class="panel">
+              <div class="panel-head"><h4>Ingredients (17)</h4><span id="l1-pin" style="font-size:12px;color:var(--muted-foreground,#675e53);">Hover or click to trace</span></div>
+              <div class="panel-body" style="padding:10px;">
+                ${RECIPE.ingredients.map(ing => `
+                  <div class="l1-hrow ing-row" data-id="${ing.id}">
+                    <div class="ing-main">
+                      <div class="ing-top">
+                        <span class="ing-name">${esc(ing.name)} <span class="l1-pdot hidden" style="color:var(--primary,#a8470a);">&bull;</span></span>
+                        <span class="l1-hqty ing-qty font-mono">${esc(qty(ing))}</span>
+                      </div>
+                      <div class="ing-sub">
+                        <span class="l1-hrole">${esc(ing.prep || ing.group)}</span>
+                        <span style="display:flex;gap:3px;">${stepsUsing(ing.id).map(n => `<span class="l1-schip step-chip font-mono" data-s="${n}">S${n}</span>`).join("")}</span>
+                      </div>
+                    </div>
+                  </div>`).join("")}
+              </div>
+            </aside>
+            <section class="panel">
+              <div class="panel-head"><h4>Method — Hover Paragraphs or Highlighted Terms</h4><span style="font-size:12px;color:var(--muted-foreground,#675e53);">Dashed underline = linked ingredient</span></div>
+              <div id="l1-hsteps" class="panel-body">
+                ${RECIPE.steps.map(s => `
+                  <div class="l1-hstep step-card" data-s="${s.num}">
+                    <div style="display:flex;align-items:baseline;gap:10px;">
+                      <span class="font-editorial step-num">${s.num}.</span>
+                      <p class="step-text">${renderSegments(s, { showChips: state.inlineMode === "always" ? "always" : "off", interactive: true })}</p>
+                    </div>
+                  </div>`).join("")}
+              </div>
+            </section>
+          </div>`;
+
+        const tip = document.getElementById("lab1-tooltip");
+        const posTip = e => {
+          let x = e.clientX + 14, y = e.clientY + 14;
+          const r = tip.getBoundingClientRect();
+          if (x + r.width > window.innerWidth - 12) x = e.clientX - r.width - 14;
+          if (y + r.height > window.innerHeight - 12) y = e.clientY - r.height - 14;
+          tip.style.left = `${Math.max(8, x)}px`; tip.style.top = `${Math.max(8, y)}px`;
+        };
+
+        document.querySelectorAll(".l1-hrow").forEach(r => {
+          const id = r.dataset.id;
+          r.onmouseenter = () => { state.hoverIngIds = new Set([id]); updateHover(); };
+          r.onmouseleave = () => { state.hoverIngIds = new Set(); updateHover(); };
+          r.onclick = () => { state.pinnedIngId = state.pinnedIngId === id ? null : id; updateHover(); };
+        });
+        document.querySelectorAll(".l1-hstep").forEach(c => {
+          const n = Number(c.dataset.s);
+          c.onmouseenter = () => { state.hoverStep = n; updateHover(); };
+          c.onmouseleave = () => { if (state.hoverStep === n) { state.hoverStep = null; updateHover(); } };
+        });
+        document.querySelectorAll("#l1-hsteps .ing-token").forEach(tok => {
+          tok.onmouseenter = e => {
+            const ids = tok.dataset.tokenIds.split(","), sn = Number(tok.dataset.step);
+            const seg = RECIPE.steps.find(s => s.num === sn).segments[Number(tok.dataset.seg)];
+            state.hoverIngIds = new Set(ids); updateHover();
+            if (state.inlineMode === "hover") {
+              tip.innerHTML = `<div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted-foreground,#675e53);margin-bottom:4px;">${ids.length > 1 ? "Combined ingredients" : "Step " + sn + " quantity"}</div>`
+                + ids.map(id => { const i = ING_MAP[id]; return `<div style="display:flex;justify-content:space-between;gap:10px;"><strong>${esc(i.name)}</strong><span class="font-mono" style="font-weight:700;color:var(--primary,#a8470a);">${esc(qty(i))}</span></div>`; }).join(`<div style="margin:5px 0;border-top:1px solid var(--border,#e4ddd1);"></div>`)
+                + (seg.note ? `<div style="margin-top:5px;padding-top:4px;border-top:1px solid var(--border,#e4ddd1);">${esc(seg.note)}</div>` : "")
+                + (seg.discard ? `<div style="margin-top:4px;color:var(--error,#dc2626);font-weight:600;">Removed &amp; discarded here</div>` : "");
+              posTip(e); tip.style.opacity = "1";
+            }
+          };
+          tok.onmousemove = e => { if (state.inlineMode === "hover") posTip(e); };
+          tok.onmouseleave = () => { state.hoverIngIds = new Set(); tip.style.opacity = "0"; updateHover(); };
+        });
+        updateHover();
+      }
+
+      function updateHover() {
+        const spot = new Set(); let useLookup = null; const tokHover = state.hoverIngIds.size > 0;
+        if (tokHover) {
+          state.hoverIngIds.forEach(i => spot.add(i));
+          if (state.hoverStep) { const st = RECIPE.steps.find(s => s.num === state.hoverStep); if (st) useLookup = new Map(st.uses.map(u => [u.id, u])); }
+        } else if (state.pinnedIngId) {
+          spot.add(state.pinnedIngId);
+        } else if (state.hoverStep) {
+          const st = RECIPE.steps.find(s => s.num === state.hoverStep);
+          if (st) { useLookup = new Map(st.uses.map(u => [u.id, u])); st.uses.forEach(u => spot.add(u.id)); }
+        }
+        const has = spot.size > 0;
+        const pin = document.getElementById("l1-pin");
+        if (pin) {
+          if (state.pinnedIngId) {
+            pin.innerHTML = `<button id="l1-unpin" type="button" style="border:0;background:transparent;color:var(--primary,#a8470a);font-weight:600;cursor:pointer;padding:0;font-size:12px;">Pinned: ${esc(ING_MAP[state.pinnedIngId].short)} (clear)</button>`;
+            document.getElementById("l1-unpin").onclick = () => { state.pinnedIngId = null; updateHover(); };
+          } else pin.textContent = state.hoverStep && !tokHover ? `Step ${state.hoverStep} ingredients` : tokHover ? `Showing ${spot.size} linked` : "Hover or click to trace";
+        }
+        document.querySelectorAll(".l1-hrow").forEach(row => {
+          const id = row.dataset.id, ing = ING_MAP[id], hit = spot.has(id), su = useLookup ? useLookup.get(id) : null;
+          row.className = "l1-hrow ing-row" + (hit ? (su && su.status === "discard" ? " is-discard" : " is-hit-strong") : has ? " is-dim" : "");
+          row.querySelector(".l1-pdot").classList.toggle("hidden", state.pinnedIngId !== id);
+          const q = row.querySelector(".l1-hqty"); q.textContent = su ? useQty(su) : qty(ing); q.classList.toggle("is-bold", hit);
+          row.querySelector(".l1-hrole").textContent = su ? su.role : (ing.prep || ing.group);
+          row.querySelectorAll(".l1-schip").forEach(c => { const n = Number(c.dataset.s); c.classList.toggle("is-lit", (state.hoverStep === n && hit) || (hit && !state.hoverStep)); });
+        });
+        document.querySelectorAll(".l1-hstep").forEach(card => {
+          const n = Number(card.dataset.s), st = RECIPE.steps.find(s => s.num === n);
+          const touches = has && st.uses.some(u => spot.has(u.id));
+          card.className = "l1-hstep step-card" + (state.hoverStep === n ? " is-active" : (has && touches && !state.hoverStep) ? " is-related" : (has && !touches) ? " is-dimmed" : "");
+        });
+        document.querySelectorAll("#l1-hsteps .ing-token").forEach(t => t.classList.toggle("is-highlighted", has && t.dataset.tokenIds.split(",").some(id => spot.has(id))));
+      }
+
+      const LANES = [
+        { id: "bowl", label: "Soaking Bowl", sub: "Beans & brine" },
+        { id: "cup", label: "Measuring Cup", sub: "Stock & gelatin" },
+        { id: "dutch", label: "Dutch Oven", sub: "Stovetop → 325°F Oven" },
+        { id: "side", label: "Meat Bowl & Fridge", sub: "Holding & chilling" }
+      ];
+      const BLOCKS = [
+        { id: "t-soak", lane: "bowl", stepNum: 1, label: "Overnight Bean Brine", duration: "8–12 hr passive", kind: "passive", left: 1, width: 17 },
+        { id: "t-bloom", lane: "cup", stepNum: 2, label: "Bloom Gelatin in Stock", duration: "Wait ~25m", kind: "passive", left: 20, width: 18 },
+        { id: "t-pork", lane: "dutch", stepNum: 2, label: "Brown Pork", duration: "9m active", kind: "active", left: 20, width: 7 },
+        { id: "t-poultry", lane: "dutch", stepNum: 3, label: "Sear Poultry", duration: "8m active", kind: "active", left: 27.5, width: 6 },
+        { id: "t-sausage", lane: "dutch", stepNum: 4, label: "Sausage", duration: "4m", kind: "active", left: 34, width: 4.5 },
+        { id: "t-hold-pork", lane: "side", stepNum: 4, label: "Pork & Sausages Hold in Bowl", duration: "~30m rest", kind: "passive", left: 27.5, width: 24.5 },
+        { id: "t-simmer", lane: "dutch", stepNum: 5, label: "Sweat Onion + Simmer Beans", duration: "4m + 20m", kind: "active", left: 39, width: 13 },
+        { id: "t-chill-poultry", lane: "side", stepNum: 6, label: "Poultry Cools → Refrigerated", duration: "1h 50m chill", kind: "passive", left: 52.5, width: 23.5 },
+        { id: "t-bake1", lane: "dutch", stepNum: 6, label: "Oven Bake Stage 1 (Uncovered)", duration: "1h 30m · +1c stock @ 45m", kind: "passive", left: 52.5, width: 23.5 },
+        { id: "t-bake2", lane: "dutch", stepNum: 7, label: "Stage 2: Nestle Poultry & Crust Breaks", duration: "1h 30m (break ×3)", kind: "passive", left: 76.5, width: 22.5 }
+      ];
+
+      function renderTimeline() {
+        document.getElementById("lab1-desc").innerHTML =
+          `<strong>Multi-Lane Cooking Timeline:</strong> Shows what runs in parallel across vessels—separating ~39 minutes of hands-on work from 3h 20m of passive oven/simmer wait + overnight soak.`;
+        document.getElementById("lab1-controls").innerHTML = `
+          <span style="display:inline-flex;align-items:center;gap:5px;"><span class="legend-sq" style="background:var(--primary,#a8470a);"></span> Hands-on active</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;"><span class="legend-sq passive-stripe" style="border:1px solid var(--primary,#a8470a);"></span> Passive / oven / chill</span>`;
+
+        const block = BLOCKS.find(b => b.id === state.selectedBlockId) || BLOCKS[0];
+        const step = RECIPE.steps.find(s => s.num === block.stepNum), lane = LANES.find(l => l.id === block.lane);
+
+        document.getElementById("lab1-stage").innerHTML = `
+          <div class="panel">
+            <div class="tl-scroll thin-scroll">
+              <div class="tl-inner">
+                <div class="tl-axis">
+                  <div style="font-weight:650;color:var(--foreground,#1e1a16);">Vessel / Track</div>
+                  <div class="tl-axis-track">
+                    <span style="left:1%;font-weight:600;color:var(--foreground,#1e1a16);">Night Before</span>
+                    <span style="left:20%;font-weight:600;color:var(--foreground,#1e1a16);">0:00 Sear</span>
+                    <span style="left:39%;">+0:25 Simmer</span>
+                    <span style="left:52.5%;">+0:50 Bake I</span>
+                    <span style="left:76.5%;">+2:20 Bake II</span>
+                    <span style="right:0;font-weight:600;color:var(--foreground,#1e1a16);">+3:50 Serve</span>
+                  </div>
+                </div>
+                ${LANES.map(ln => `
+                  <div class="tl-lane">
+                    <div><div style="font-size:12.5px;font-weight:650;">${esc(ln.label)}</div><div style="font-size:12px;color:var(--muted-foreground,#675e53);">${esc(ln.sub)}</div></div>
+                    <div class="tl-lane-track">
+                      <div class="tl-divider"></div>
+                      ${BLOCKS.filter(b => b.lane === ln.id).map(b => `
+                        <button type="button" data-bid="${b.id}" style="left:${b.left}%;width:${b.width}%;"
+                          class="tl-block l1-tlb ${b.kind === "active" ? "is-active-kind" : "is-passive-kind passive-stripe"} ${state.selectedBlockId === b.id ? "is-selected" : ""}">
+                          <span class="tl-block-label">${esc(b.label)}</span>
+                          <span class="tl-block-dur font-mono">${esc(b.duration)}</span>
+                        </button>`).join("")}
+                    </div>
+                  </div>`).join("")}
+                <div class="tl-summary">
+                  <div style="display:flex;flex-wrap:wrap;gap:14px;">
+                    <span>Active hands-on: <strong class="font-mono" style="color:var(--foreground,#1e1a16);">~39 min</strong></span>
+                    <span>Oven &amp; simmer wait: <strong class="font-mono" style="color:var(--foreground,#1e1a16);">3 hr 20 min</strong></span>
+                    <span>Overnight prep: <strong class="font-mono" style="color:var(--foreground,#1e1a16);">8–12 hr</strong></span>
+                  </div>
+                  <span>Click any bar to inspect step &amp; ingredients</span>
+                </div>
+              </div>
+            </div>
+            <div class="inspector">
+              <div class="split-grid ratio-7-5">
+                <div>
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;">
+                    <span class="badge badge-primary font-mono">Step ${step.num}</span>
+                    <strong style="font-size:14px;">${esc(block.label)}</strong>
+                    <span style="font-size:12px;color:var(--muted-foreground,#675e53);">&middot; ${esc(lane.label)} &middot; ${esc(block.duration)}</span>
+                  </div>
+                  <p class="step-text">${renderSegments(step, { showChips: "always" })}</p>
+                </div>
+                <div class="inspector-box">
+                  <div class="group-label" style="padding:0 0 8px;">Ingredients Active in Step ${step.num}</div>
+                  ${step.uses.map(u => {
+                    const ing = ING_MAP[u.id], disc = u.status === "discard";
+                    return `<div class="inspector-row"><span style="${disc ? "text-decoration:line-through;color:var(--error,#dc2626);" : "font-weight:500;"}">${esc(ing.name)}</span><span class="font-mono" style="font-weight:600;color:${disc ? "var(--error,#dc2626)" : "var(--primary,#a8470a)"};">${esc(useQty(u))}</span></div>`;
+                  }).join("")}
+                </div>
+              </div>
+            </div>
+          </div>`;
+
+        document.querySelectorAll(".l1-tlb").forEach(b => { b.onclick = () => { state.selectedBlockId = b.dataset.bid; renderTimeline(); }; });
+      }
+
+      const DAG_NODES = [
+        { id: "n-raw-beans", col: 0, x: 16, y: 22, w: 205, h: 64, type: "input", title: "Bean Brine Inputs", subUs: "1 lb beans · 3 tbsp salt · 3 qt water", subMet: "454g beans · 27g salt · 2.8L water", stepNum: 1, ings: ["beans", "salt"] },
+        { id: "n-raw-stock1", col: 0, x: 16, y: 106, w: 205, h: 64, type: "input", title: "Stock (Part 1) + Gelatin", subUs: "4 cups stock · 3 pkts gelatin", subMet: "946ml stock · 21g gelatin", stepNum: 2, ings: ["stock", "gelatin"] },
+        { id: "n-raw-arom", col: 0, x: 16, y: 190, w: 205, h: 64, type: "input", title: "Aromatics & Herbs", subUs: "Onion, garlic, carrot, celery, herbs", subMet: "Onion, garlic, carrot, celery, herbs", stepNum: 5, ings: ["onion", "garlic", "carrot", "celery", "parsley", "bay_leaves", "cloves"] },
+        { id: "n-raw-pork", col: 0, x: 16, y: 274, w: 205, h: 64, type: "input", title: "Pork, Sausage & Fat", subUs: "8oz salt pork · 8oz shoulder · 1lb sausage", subMet: "227g+227g pork · 454g sausage", stepNum: 2, ings: ["duck_fat", "salt_pork", "pork_shoulder", "sausage"] },
+        { id: "n-raw-stock2", col: 0, x: 16, y: 358, w: 205, h: 56, type: "input", title: "Reserved Stock (Part 2)", subUs: "1 cup remaining stock", subMet: "237ml remaining stock", stepNum: 6, ings: ["stock"] },
+        { id: "n-raw-poultry", col: 0, x: 16, y: 432, w: 205, h: 64, type: "input", title: "Chicken or Duck", subUs: "4 pieces · black pepper (no salt)", subMet: "4 pieces · black pepper (no salt)", stepNum: 3, ings: ["poultry", "pepper"] },
+        { id: "n-soaked", col: 1, x: 270, y: 22, w: 205, h: 64, type: "prep", title: "Soaked & Rinsed Beans", subUs: "Step 1 · Overnight brine", subMet: "Step 1 · Overnight brine", stepNum: 1, ings: ["beans", "salt"] },
+        { id: "n-gelstock", col: 1, x: 270, y: 106, w: 205, h: 64, type: "prep", title: "Gelatinized Stock", subUs: "Step 2 · Bloomed in cup", subMet: "Step 2 · Bloomed in cup", stepNum: 2, ings: ["stock", "gelatin"] },
+        { id: "n-porkbowl", col: 1, x: 270, y: 274, w: 205, h: 64, type: "prep", title: "Browned Pork & Sausage", subUs: "Steps 2 & 4 · Held in bowl", subMet: "Steps 2 & 4 · Held in bowl", stepNum: 4, ings: ["duck_fat", "salt_pork", "pork_shoulder", "sausage"] },
+        { id: "n-searedduck", col: 1, x: 270, y: 432, w: 205, h: 64, type: "prep", title: "Seared Poultry (Chilled)", subUs: "Step 3 sear → Step 6 fridge", subMet: "Step 3 sear → Step 6 fridge", stepNum: 3, ings: ["poultry", "pepper"] },
+        { id: "n-simmer", col: 2, x: 525, y: 110, w: 210, h: 78, type: "cook", title: "Simmered Bean Base", subUs: "Step 5 · Onion + beans + aromatics", subMet: "Step 5 · Onion + beans + aromatics", stepNum: 5, ings: ["onion", "beans", "carrot", "celery", "garlic", "parsley", "bay_leaves", "cloves", "stock", "gelatin"] },
+        { id: "n-discard", col: 2, x: 525, y: 22, w: 210, h: 60, type: "discard", title: "Discard Aromatics", subUs: "Carrot, celery, parsley, bay, cloves", subMet: "Carrot, celery, parsley, bay, cloves", stepNum: 6, ings: ["carrot", "celery", "parsley", "bay_leaves", "cloves"] },
+        { id: "n-bake1", col: 3, x: 780, y: 220, w: 210, h: 78, type: "cook", title: "Stage 1 Bake (325°F)", subUs: "Step 6 · Beans + pork + 1c stock", subMet: "Step 6 · Beans + pork + 237ml", stepNum: 6, ings: ["beans", "onion", "garlic", "salt_pork", "pork_shoulder", "sausage", "stock"] },
+        { id: "n-bake2", col: 3, x: 780, y: 365, w: 210, h: 78, type: "final", title: "Stage 2 Bake & Serve", subUs: "Step 7 · Break crust ×3 + poultry", subMet: "Step 7 · Break crust ×3 + poultry", stepNum: 7, ings: ["poultry"] }
+      ];
+      const NMAP = Object.fromEntries(DAG_NODES.map(n => [n.id, n]));
+      const DAG_EDGES = [
+        { from: "n-raw-beans", to: "n-soaked" }, { from: "n-raw-stock1", to: "n-gelstock" },
+        { from: "n-raw-pork", to: "n-porkbowl" }, { from: "n-raw-poultry", to: "n-searedduck" },
+        { from: "n-soaked", to: "n-simmer" }, { from: "n-gelstock", to: "n-simmer" }, { from: "n-raw-arom", to: "n-simmer" },
+        { from: "n-porkbowl", to: "n-simmer", dashed: true, label: "2 tbsp fat + fond" },
+        { from: "n-simmer", to: "n-discard", discard: true },
+        { from: "n-simmer", to: "n-bake1" }, { from: "n-porkbowl", to: "n-bake1" }, { from: "n-raw-stock2", to: "n-bake1", label: "+45m" },
+        { from: "n-bake1", to: "n-bake2" }, { from: "n-searedduck", to: "n-bake2", label: "skin-side up" }
+      ];
+      const accentFor = t => t === "input" ? "var(--chart-2,#2563eb)" : t === "discard" ? "var(--error,#dc2626)" : t === "final" ? "var(--success,#16a34a)" : "var(--primary,#a8470a)";
+
+      function lineage(id) {
+        const up = new Set([id]), dn = new Set([id]); let ch = true;
+        while (ch) { ch = false; for (const e of DAG_EDGES) { if (up.has(e.to) && !up.has(e.from)) { up.add(e.from); ch = true; } if (dn.has(e.from) && !dn.has(e.to)) { dn.add(e.to); ch = true; } } }
+        return { up, dn, all: new Set([...up, ...dn]) };
+      }
+
+      function renderTree() {
+        document.getElementById("lab1-desc").innerHTML =
+          `<strong>Recipe Dependency Tree (DAG):</strong> Hover any node to trace upstream dependencies &amp; downstream impact; click to inspect its step and ingredients below.`;
+        document.getElementById("lab1-controls").innerHTML = `
+          <span style="display:inline-flex;align-items:center;gap:5px;"><span class="legend-dot" style="background:var(--chart-2,#2563eb);"></span> Raw inputs</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;"><span class="legend-dot" style="background:var(--primary,#a8470a);"></span> Sub-assembly / Bake</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;"><span class="legend-dot" style="background:var(--error,#dc2626);"></span> Discarded</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;"><span class="legend-dot" style="background:var(--success,#16a34a);"></span> Final dish</span>`;
+
+        const edgesSvg = DAG_EDGES.map(e => {
+          const a = NMAP[e.from], b = NMAP[e.to]; let d = "", lx = 0, ly = 0;
+          if (a.col === b.col) {
+            const up = b.y < a.y, x1 = a.x + a.w / 2, y1 = up ? a.y : a.y + a.h, y2 = up ? b.y + b.h : b.y;
+            d = `M ${x1} ${y1} L ${x1} ${y2}`; lx = x1 + 8; ly = (y1 + y2) / 2;
+          } else {
+            const x1 = a.x + a.w, y1 = a.y + a.h / 2, x2 = b.x, y2 = b.y + b.h / 2, mx = (x1 + x2) / 2;
+            d = `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`; lx = mx; ly = (y1 + y2) / 2 - 6;
+          }
+          return `<g class="dag-edge l1-dedge" data-from="${e.from}" data-to="${e.to}" data-disc="${e.discard ? "1" : "0"}">
+            <path class="l1-dpath" d="${d}" fill="none" stroke="var(--muted-foreground,#675e53)" stroke-width="1.5" ${e.dashed || e.discard ? `stroke-dasharray="5 4"` : ""} />
+            ${e.label ? `<text class="l1-dlbl" x="${lx}" y="${ly}" text-anchor="middle" fill="var(--muted-foreground,#675e53)" font-size="12" font-weight="500">${esc(e.label)}</text>` : ""}
+          </g>`;
+        }).join("");
+
+        const nodesSvg = DAG_NODES.map(n => {
+          const sub = state.unit === "us" ? n.subUs : n.subMet;
+          const short = sub.length > 31 ? sub.slice(0, 30) + "…" : sub;
+          return `<g class="dag-node l1-dnode" data-id="${n.id}">
+            <rect class="l1-dbox" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8" fill="var(--card,#ffffff)" stroke="var(--border,#e4ddd1)" stroke-width="1.3" />
+            <rect x="${n.x}" y="${n.y}" width="5" height="${n.h}" rx="2" fill="${accentFor(n.type)}" />
+            <text x="${n.x + 15}" y="${n.y + 24}" fill="var(--foreground,#1e1a16)" font-size="13" font-weight="600">${esc(n.title)}</text>
+            <text x="${n.x + 15}" y="${n.y + 44}" fill="var(--muted-foreground,#675e53)" font-size="12">${esc(short)}</text>
+          </g>`;
+        }).join("");
+
+        document.getElementById("lab1-stage").innerHTML = `
+          <div class="panel">
+            <div class="tl-scroll thin-scroll" style="padding:14px;">
+              <div style="min-width:920px;">
+                <div class="dag-cols"><div>1. Raw Ingredients</div><div>2. Prep &amp; Sear</div><div>3. Simmer &amp; Strain</div><div>4. Oven Convergence</div></div>
+                <svg viewBox="0 0 1010 515" style="width:100%;height:auto;display:block;user-select:none;">${edgesSvg}${nodesSvg}</svg>
+              </div>
+            </div>
+            <div id="l1-dag-insp" class="inspector"></div>
+          </div>`;
+
+        document.querySelectorAll(".l1-dnode").forEach(g => {
+          const id = g.dataset.id;
+          g.onclick = () => { state.selectedNodeId = id; updateTreeStyles(); renderTreeInsp(); };
+          g.onmouseenter = () => { state.hoveredNodeId = id; updateTreeStyles(); };
+          g.onmouseleave = () => { if (state.hoveredNodeId === id) { state.hoveredNodeId = null; updateTreeStyles(); } };
+        });
+        updateTreeStyles(); renderTreeInsp();
+      }
+
+      function updateTreeStyles() {
+        const lin = lineage(state.hoveredNodeId || state.selectedNodeId);
+        document.querySelectorAll(".l1-dedge").forEach(g => {
+          const f = g.dataset.from, t = g.dataset.to, disc = g.dataset.disc === "1";
+          const lit = (lin.up.has(f) && lin.up.has(t)) || (lin.dn.has(f) && lin.dn.has(t));
+          g.setAttribute("opacity", lit ? "0.95" : "0.2");
+          const p = g.querySelector(".l1-dpath");
+          p.setAttribute("stroke", disc ? "var(--error,#dc2626)" : lit ? "var(--primary,#a8470a)" : "var(--muted-foreground,#675e53)");
+          p.setAttribute("stroke-width", lit ? "2.4" : "1.4");
+          const l = g.querySelector(".l1-dlbl"); if (l) l.setAttribute("opacity", lit ? "1" : "0");
+        });
+        document.querySelectorAll(".l1-dnode").forEach(g => {
+          const id = g.dataset.id, n = NMAP[id], sel = id === state.selectedNodeId, hov = id === state.hoveredNodeId, lit = lin.all.has(id);
+          g.setAttribute("opacity", lit ? "1" : "0.3");
+          const b = g.querySelector(".l1-dbox");
+          b.setAttribute("stroke", (sel || hov || lit) ? accentFor(n.type) : "var(--border,#e4ddd1)");
+          b.setAttribute("stroke-width", (sel || hov) ? "2.3" : "1.3");
+          b.setAttribute("fill", sel ? "var(--content,#f4eee4)" : "var(--card,#ffffff)");
+        });
+      }
+
+      function renderTreeInsp() {
+        const n = NMAP[state.selectedNodeId] || DAG_NODES[0], s = RECIPE.steps.find(x => x.num === n.stepNum);
+        document.getElementById("l1-dag-insp").innerHTML = `
+          <div class="split-grid ratio-7-5">
+            <div>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;">
+                <span class="badge badge-primary font-mono">Step ${s.num}</span>
+                <strong style="font-size:14px;">${esc(n.title)}</strong>
+                <span style="font-size:12px;color:var(--muted-foreground,#675e53);">&middot; ${esc(s.phase)}</span>
+              </div>
+              <p class="step-text">${renderSegments(s, { showChips: "always" })}</p>
+            </div>
+            <div class="inspector-box">
+              <div class="group-label" style="padding:0 0 8px;">Ingredients in This Node (${n.ings.length})</div>
+              ${n.ings.map(id => {
+                const i = ING_MAP[id], disc = n.type === "discard";
+                return `<div class="inspector-row"><span style="${disc ? "text-decoration:line-through;color:var(--error,#dc2626);" : "font-weight:500;"}">${esc(i.name)}</span><span class="font-mono" style="color:var(--muted-foreground,#675e53);">${esc(qty(i))}</span></div>`;
+              }).join("")}
+            </div>
+          </div>`;
+      }
+
+      function renderLab1() {
+        if (scrollCleanup) { scrollCleanup(); scrollCleanup = null; }
+        document.getElementById("lab1-tooltip").style.opacity = "0";
+        updateChrome();
+        if (state.activeTab === "scroll") renderScroll();
+        else if (state.activeTab === "hover") renderHover();
+        else if (state.activeTab === "timeline") renderTimeline();
+        else renderTree();
+      }
+
+      document.getElementById("lab1-unit-us").onclick = () => { state.unit = "us"; renderLab1(); };
+      document.getElementById("lab1-unit-metric").onclick = () => { state.unit = "metric"; renderLab1(); };
+      document.getElementById("lab1-reset-checks").onclick = () => { state.checked.clear(); renderLab1(); };
+      document.querySelectorAll(".l1-tab").forEach(b => { b.onclick = () => { state.activeTab = b.dataset.l1tab; renderLab1(); }; });
+      renderLab1();
+    })();
+
+    // =========================================================================
+    // LAB 2: BEAN & PORK STEW COMPLEXITY LADDER + 3 COUSINS (Isolated IIFE)
+    // =========================================================================
+    (function initLab2() {
+      const RUNGS = [
+        { level: 1, short: "Pot of Beans", dish: "Creamy Brothy White Beans", tagline: "Start here: master salted overnight soaking and a gentle simmer so beans turn creamy inside without bursting.", skill: "Salted brining + gentle bare-simmer heat control", delta: "The irreducible core: dried legumes, kosher salt, and water.", activeMin: 5, totalLabel: "~1h 10m (+ overnight soak)", serveWith: "Finish with good olive oil, black pepper, and crusty bread." },
+        { level: 2, short: "+ Aromatics", dish: "Herbed French Bistro Beans", tagline: "Layer in classic French mirepoix, herbs, and a whole head of garlic to transform plain bean broth into something deeply fragrant.", skill: "Sweating aromatics gently + steeping & discarding spent herbs", delta: "Adds diced onion, whole garlic head, carrot, celery, parsley, bay, cloves, and 2 tbsp fat.", activeMin: 15, totalLabel: "~1h 20m (+ overnight soak)", serveWith: "Spoon into bowls with the sweet, soft garlic cloves from the whole head." },
+        { level: 3, short: "+ Pork & Sausage", dish: "Smoky Sausage & White Bean Stew", tagline: "Render cured pork fat first, brown sausage in batches, and sweat the onion in that savory fond. You are now one lateral swap away from Red Beans & Rice or Pozole Rojo.", skill: "Fat rendering, batch browning, and lifting fond with aromatics", delta: "Adds salt pork, pork shoulder, and garlic sausage (browned first, held aside, folded back in).", activeMin: 28, totalLabel: "~1h 45m (+ overnight soak)", serveWith: "Serve with a sharp green salad and mustard or crusty bread." },
+        { level: 4, short: "+ Oven Crust", dish: "Pork & Sausage Oven Cassoulet", tagline: "Move the pot into a slow 325°F uncovered oven with gelatin-boosted stock. Break and fold the forming crust back into the beans for thick, velvety richness.", skill: "Dry oven reduction, collagen/gelatin body, and crust-breaking", delta: "Upgrades water to divided chicken stock (4c + 1c) + unflavored gelatin, plus 2.5 hrs uncovered baking.", activeMin: 31, totalLabel: "~3h 15m (+ overnight soak)", serveWith: "Bring the bubbling Dutch oven straight to the table." },
+        { level: 5, short: "+ Crisp Poultry", dish: "Traditional French Cassoulet (Full Serious Eats)", tagline: "The full Sunday showstopper: sear skin-on duck legs or chicken thighs early to donate fat, chill them so they don’t overcook, and nestle them skin-side up for the final bake.", skill: "Multi-protein texture choreography (staggering delicate meat)", delta: "Adds 4 skin-on chicken thighs or duck legs + black pepper (seared early, chilled, nestled in Step 7).", activeMin: 39, totalLabel: "~3h 55m (+ overnight soak)", serveWith: "Serve immediately with a crisp acidic green salad to cut the richness." }
+      ];
+
+      const NOLA_META = {
+        level: 3, short: "Red Beans & Rice", dish: "New Orleans Red Beans & Rice",
+        tagline: "The exact same Level 3 Bean + Cured Pork + Sausage skeleton—swapped into Louisiana’s flavor vocabulary (Holy Trinity, ham hock, andouille) and thickened by smashing beans.",
+        skill: "Recognizing a structural cousin + starch thickening (smashed beans)",
+        delta: "Same 5-step flow as Level 3 French Stew—different regional slots!",
+        activeMin: 25, totalLabel: "~1h 50m (+ overnight soak)",
+        serveWith: "Ladle over steamed long-grain white rice with sliced scallions and hot sauce."
+      };
+
+      const POZOLE_META = {
+        level: 3, short: "Pozole Rojo", dish: "Mexican Pozole Rojo",
+        tagline: "Proves the archetype goes beyond beans! Swap legumes for nixtamalized hominy, build collagen directly from pork bones/shoulder, replace sautéed mirepoix with toasted rehydrated chile purée, and finish with a crisp raw garnish bar.",
+        skill: "Toasting & pureeing dried chiles + bone-in pork broth + raw garnish contrast",
+        delta: "Same soaked-starch + pork-broth spine—with two deliberate twists: chile purée & bright raw crunch.",
+        activeMin: 30, totalLabel: "~2h 30m (+ overnight hominy soak, or ~1h 45m canned)",
+        serveWith: "Top generously with shredded cabbage, sliced radishes, diced white onion, avocado, Mexican oregano, and lime."
+      };
+
+      const COUSIN_SLOTS = [
+        { slot: "Starch Foundation", role: "Soaked & simmered kernel/legume", french: "1 lb dried cannellini beans", nola: "1 lb dried red kidney beans", pozole: "1 lb dried nixtamalized hominy (or 2 large cans)", changed: true },
+        { slot: "Pork & Collagen", role: "Savory meat + broth body", french: "Salt pork + pork shoulder (+ gelatin at L4)", nola: "Smoked ham hock / tasso", pozole: "Bone-in pork shoulder + trotters / neck bones", changed: true },
+        { slot: "Secondary Flavor", role: "Roast / spice / Maillard layer", french: "Browned garlic sausage", nola: "Browned andouille sausage", pozole: "Toasted dried guajillo & ancho chiles (pureed)", changed: true },
+        { slot: "Aromatic Base", role: "Broth aromatics", french: "Mirepoix (onion, carrot, celery — steeped & discarded)", nola: "Holy Trinity (onion, bell pepper, celery — stays in)", pozole: "Halved white onion + whole garlic head (discarded)", changed: true },
+        { slot: "Herbs & Spice", role: "Regional perfume", french: "Parsley, bay leaves, whole cloves", nola: "Thyme, bay leaves, cayenne / Creole spice", pozole: "Bay leaves, Mexican oregano, cumin", changed: true },
+        { slot: "Body & Finish", role: "Texture + bright contrast", french: "Natural starch / oven crust + acidic salad", nola: "Smash ¼ beans into gravy + steamed white rice", pozole: "Pork collagen + chile purée + raw cabbage, radish & lime", changed: true },
+        { slot: "Core Technique", role: "Structural backbone", french: "Soak → Build pork/aromatic base → Simmer → Combine", nola: "Soak → Build pork/aromatic base → Simmer → Combine", pozole: "Soak → Build pork/chile broth → Simmer → Garnish", changed: false }
+      ];
+
+      const FRENCH_INGS = [
+        { id: "beans", minLevel: 1, name: "Dried cannellini beans", us: "1 lb", metric: "454 g", role: "Legume foundation (starch & creaminess)", prep: "" },
+        { id: "salt", minLevel: 1, name: "Diamond Crystal kosher salt", us: "3 tbsp", metric: "27 g", role: "Brine seasoning (softens bean skins)", prep: "for overnight soak" },
+        { id: "liquid_water", minLevel: 1, maxLevel: 3, name: "Fresh water (for simmering)", us: "5–6 cups", metric: "1.2–1.4 L", role: "Simmering liquid", prep: "replaced by stock at L4" },
+        { id: "duck_fat", minLevel: 2, name: "Duck fat (or olive oil at L2)", us: "2 tbsp", metric: "30 ml", role: "Sautéing fat (optional at L3+)", prep: "optional" },
+        { id: "onion", minLevel: 2, name: "Large onion", us: "1 large (12 oz)", metric: "340 g", role: "Sweet aromatic base (melts into broth)", prep: "finely diced" },
+        { id: "carrot", minLevel: 2, name: "Medium carrot", us: "1 medium (4 oz)", metric: "113 g", role: "Steeped aromatic (discarded)", prep: "unpeeled, 3\" sections" },
+        { id: "celery", minLevel: 2, name: "Celery", us: "2 ribs (6½ oz)", metric: "188 g", role: "Steeped aromatic (discarded)", prep: "3\" sections" },
+        { id: "garlic", minLevel: 2, name: "Whole head of garlic", us: "1 whole head", metric: "80 g", role: "Mellow roasted-style garlic (stays in pot)", prep: "unpeeled whole head" },
+        { id: "parsley", minLevel: 2, name: "Flat-leaf parsley", us: "4 sprigs", metric: "4 sprigs", role: "Herb infusion (discarded)", prep: "whole sprigs" },
+        { id: "bay_leaves", minLevel: 2, name: "Bay leaves", us: "2 leaves", metric: "2 leaves", role: "Herb infusion (discarded)", prep: "" },
+        { id: "cloves", minLevel: 2, name: "Whole cloves", us: "6 cloves", metric: "6 cloves", role: "Warm spice note (discarded)", prep: "" },
+        { id: "salt_pork", minLevel: 3, name: "Salt pork", us: "8 oz", metric: "227 g", role: "Cured fat foundation + porky salt", prep: "3/4-inch cubes" },
+        { id: "pork_shoulder", minLevel: 3, name: "Boneless pork shoulder", us: "8 oz", metric: "227 g", role: "Tender braised meat chunks", prep: "1-inch cubes" },
+        { id: "sausage", minLevel: 3, name: "Garlic sausage", us: "1 lb", metric: "454 g", role: "Spiced sausage + browned fond", prep: "2–4 segments" },
+        { id: "stock", minLevel: 4, name: "Unsalted chicken stock, divided", us: "5 cups", metric: "1.2 L", role: "Savory braising liquid (4c + 1c later)", prep: "divided: 4 cups + 1 cup" },
+        { id: "gelatin", minLevel: 4, name: "Unflavored gelatin (e.g., Knox)", us: "3 packets (¾ oz)", metric: "21 g", role: "Collagen body — builds thick oven crust", prep: "optional" },
+        { id: "poultry", minLevel: 5, name: "Chicken thighs or duck legs", us: "4 pieces", metric: "4 pieces", role: "Crisp-skinned topper (seared early, added late)", prep: "skin-on, bone-in" },
+        { id: "pepper", minLevel: 5, name: "Freshly ground black pepper", us: "To taste", metric: "To taste", role: "Poultry seasoning (skip salt on skin)", prep: "" }
+      ];
+
+      const NOLA_INGS = [
+        { id: "kidney", name: "Dried red kidney beans", us: "1 lb", metric: "454 g", role: "Legume foundation (starch & creaminess)", prep: "", swapped: true },
+        { id: "salt", name: "Kosher salt", us: "3 tbsp (brine)", metric: "27 g", role: "Brine seasoning (softens bean skins)", prep: "plus to taste" },
+        { id: "ham_hock", name: "Smoked ham hock (or 8 oz tasso)", us: "1 large (~12 oz)", metric: "340 g", role: "Cured fat foundation + smoky pork depth", prep: "", swapped: true },
+        { id: "andouille", name: "Andouille sausage", us: "1 lb", metric: "454 g", role: "Spiced sausage + browned fond", prep: "sliced ½-inch rounds", swapped: true },
+        { id: "oil", name: "Neutral oil or bacon fat", us: "1 tbsp", metric: "15 ml", role: "Sautéing fat", prep: "" },
+        { id: "onion", name: "Large yellow onion", us: "1 large", metric: "300 g", role: "Holy Trinity (1/3) — sweet aromatic base", prep: "diced" },
+        { id: "pepper_bell", name: "Green bell pepper", us: "1 medium", metric: "150 g", role: "Holy Trinity (2/3) — bright vegetal edge", prep: "diced", swapped: true },
+        { id: "celery", name: "Celery", us: "2 ribs", metric: "120 g", role: "Holy Trinity (3/3) — savory crunch", prep: "diced" },
+        { id: "garlic_m", name: "Garlic cloves", us: "4 cloves", metric: "4 cloves", role: "Aromatic punch (sweated directly in pot)", prep: "minced", swapped: true },
+        { id: "herbs_nola", name: "Thyme, bay leaves & cayenne", us: "4 sprigs + 2 bay + ½ tsp", metric: "4 sprigs + 2 bay + ½ tsp", role: "Creole herb & heat infusion", prep: "bay removed at end", swapped: true },
+        { id: "stock_nola", name: "Unsalted chicken stock or water", us: "6 cups", metric: "1.4 L", role: "Simmering liquid", prep: "" },
+        { id: "rice", name: "Steamed white rice & scallions", us: "For serving", metric: "For serving", role: "Finishing contrast (absorbs creamy gravy)", prep: "plus hot sauce", swapped: true }
+      ];
+
+      const POZOLE_INGS = [
+        { id: "hominy", name: "Dried nixtamalized hominy (or canned)", us: "1 lb dried (or 2 cans)", metric: "454 g dried", role: "Starch kernel foundation (plump, chewy corn)", prep: "soak overnight if dried", swapped: true },
+        { id: "salt", name: "Kosher salt", us: "2 tbsp", metric: "18 g", role: "Broth seasoning", prep: "plus to taste" },
+        { id: "pork_sh_poz", name: "Bone-in pork shoulder (pork butt)", us: "2½ lbs", metric: "1.1 kg", role: "Tender braised meat + bone collagen", prep: "2-inch chunks", swapped: true },
+        { id: "pork_bones", name: "Pork trotters or neck bones", us: "1 lb", metric: "454 g", role: "Natural collagen source (replaces L4 gelatin!)", prep: "optional — rich broth", swapped: true },
+        { id: "chiles", name: "Dried guajillo & ancho chiles", us: "4 guajillo + 2 ancho", metric: "~50 g total", role: "Toasted & pureed flavor base (replaces fond)", prep: "stemmed & seeded", swapped: true },
+        { id: "onion_poz", name: "Large white onion", us: "1 large", metric: "300 g", role: "Steeped broth aromatic (halved & discarded)", prep: "halved through root" },
+        { id: "garlic_poz", name: "Whole head of garlic", us: "1 whole head", metric: "80 g", role: "Steeped broth aromatic (+ cloves for purée)", prep: "halved crosswise" },
+        { id: "herbs_poz", name: "Bay leaves & Mexican oregano", us: "2 bay + 1 tbsp oregano", metric: "2 bay + 1 tbsp", role: "Herbal broth perfume", prep: "bay discarded", swapped: true },
+        { id: "water_poz", name: "Water (becomes pork broth)", us: "3 quarts", metric: "2.8 L", role: "Simmering liquid", prep: "" },
+        { id: "garnish", name: "Cabbage, radishes, lime, onion & avocado", us: "Generous platter", metric: "For serving", role: "Raw crisp acidic contrast (balances rich pork)", prep: "shredded & sliced", swapped: true }
+      ];
+
+      function getSteps() {
+        if (state.cousin === "pozole") {
+          return [
+            { num: 1, title: "Soak Dried Hominy Overnight (or Drain Canned)", duration: "8–12 hr passive", vessel: "Large bowl", uses: [{ id: "hominy", qUs: "1 lb dried", qMet: "454 g" }], text: "Cover dried nixtamalized hominy with cold water and soak overnight, then drain and rinse (skip soak if using canned hominy)." },
+            { num: 2, title: "Simmer Pork Shoulder, Bones & Whole Aromatics", duration: "1h 15m simmer", vessel: "Dutch oven / Stockpot", uses: [{ id: "pork_sh_poz", qUs: "2½ lbs", qMet: "1.1 kg" }, { id: "pork_bones", qUs: "1 lb (opt)", qMet: "454 g" }, { id: "onion_poz", qUs: "1 halved", qMet: "300 g" }, { id: "garlic_poz", qUs: "1 head", qMet: "80 g" }, { id: "herbs_poz", qUs: "2 bay leaves", qMet: "2 bay" }, { id: "water_poz", qUs: "3 qt", qMet: "2.8 L" }, { id: "salt", qUs: "2 tbsp", qMet: "18 g" }], text: "Simmer pork shoulder, pork bones/trotters, halved white onion, halved garlic head, bay leaves, salt, and 3 quarts water (skimming foam) for 1 hour 15 minutes until pork is nearly tender and broth is rich with natural collagen." },
+            { num: 3, title: "Toast, Soak & Blend the Red Chile Purée", duration: "15 min active", vessel: "Dry skillet → Blender", uses: [{ id: "chiles", qUs: "4 guajillo + 2 ancho", qMet: "~50 g" }, { id: "herbs_poz", qUs: "1 tbsp Mex. oregano", qMet: "1 tbsp" }], text: "Toast stemmed, seeded guajillo and ancho chiles in a dry skillet 15–20 sec/side until fragrant. Soak in hot water 15 min, then blend smooth with Mexican oregano, 2 cloves garlic, and a ladle of pork broth; strain." },
+            { num: 4, title: "Discard Spent Aromatics, Add Hominy & Chile Purée", duration: "45–60 min simmer", vessel: "Dutch oven", uses: [{ id: "onion_poz", qUs: "discard", qMet: "discard", discard: true }, { id: "garlic_poz", qUs: "discard", qMet: "discard", discard: true }, { id: "pork_bones", qUs: "discard bones", qMet: "discard bones", discard: true }, { id: "hominy", qUs: "1 lb soaked", qMet: "454 g" }, { id: "chiles", qUs: "strained purée", qMet: "strained purée" }], text: "Remove and discard halved onion, garlic head, bay leaves, and bare bones. Stir in hominy and strained red chile purée; simmer uncovered 45–60 min (25 min for canned) until kernels bloom tender and broth turns brick-red." },
+            { num: 5, title: "Shred Pork & Finish with Raw Crunchy Garnish Bar", duration: "5 min finish", vessel: "Dutch oven → Bowls", uses: [{ id: "pork_sh_poz", qUs: "shred chunks", qMet: "shred chunks" }, { id: "garnish", qUs: "cabbage, radish, lime", qMet: "cabbage, radish, lime" }], text: "Break pork chunks into bite-sized shreds in the pot. Ladle into bowls and pile high with shredded cabbage, thinly sliced radishes, diced white onion, avocado, crumbled oregano, and fresh lime." }
+          ];
+        }
+        if (state.cousin === "nola") {
+          return [
+            { num: 1, title: "Brine & Soak Red Beans Overnight", duration: "8–12 hr passive", vessel: "Large bowl", uses: [{ id: "kidney", qUs: "1 lb", qMet: "454 g" }, { id: "salt", qUs: "3 tbsp", qMet: "27 g" }], text: "Cover dried red kidney beans with 3 quarts (2.8 L) water and 3 tbsp kosher salt overnight; drain and rinse." },
+            { num: 2, title: "Brown Andouille Sausage", duration: "6 min active", vessel: "Dutch oven → Bowl", uses: [{ id: "oil", qUs: "1 tbsp", qMet: "15 ml" }, { id: "andouille", qUs: "1 lb", qMet: "454 g" }], text: "Brown sliced andouille sausage in oil over medium-high heat until deeply colored and fat renders (5–6 min). Transfer sausage to a bowl, leaving spiced fat in the pot." },
+            { num: 3, title: "Sweat the Holy Trinity & Garlic", duration: "6 min active", vessel: "Dutch oven", uses: [{ id: "onion", qUs: "1 large", qMet: "300 g" }, { id: "pepper_bell", qUs: "1 medium", qMet: "150 g" }, { id: "celery", qUs: "2 ribs", qMet: "120 g" }, { id: "garlic_m", qUs: "4 cloves", qMet: "4 cloves" }], text: "Sweat diced onion, green bell pepper, and celery in the sausage fat, scraping up browned bits (~5 min). Stir in minced garlic until fragrant (1 min)." },
+            { num: 4, title: "Simmer Beans with Smoked Ham Hock", duration: "1h 15m simmer", vessel: "Dutch oven (covered)", uses: [{ id: "kidney", qUs: "1 lb soaked", qMet: "454 g" }, { id: "ham_hock", qUs: "1 ham hock", qMet: "340 g" }, { id: "herbs_nola", qUs: "thyme, bay, cayenne", qMet: "thyme, bay, cayenne" }, { id: "stock_nola", qUs: "6 cups", qMet: "1.4 L" }], text: "Add drained kidney beans, smoked ham hock, thyme, bay leaves, cayenne, and stock/water. Cover and gently simmer ~1 hour 15 minutes until completely tender." },
+            { num: 5, title: "Smash Beans for Creamy Gravy & Serve Over Rice", duration: "15 min finish", vessel: "Dutch oven → Bowls", uses: [{ id: "andouille", qUs: "1 lb browned", qMet: "454 g" }, { id: "ham_hock", qUs: "shred meat", qMet: "shred meat" }, { id: "rice", qUs: "steamed rice", qMet: "steamed rice" }], text: "Discard bay/thyme stems and ham bone; shred meat. Smash ~¼ of the beans against the pot wall to thicken into creamy gravy. Fold pork & andouille back in, simmer 10 min, and serve over white rice." }
+          ];
+        }
+        const L = state.level;
+        if (L === 1) return [
+          { num: 1, title: "Brine & Soak Beans Overnight", duration: "8–12 hr passive", vessel: "Large bowl", uses: [{ id: "beans", qUs: "1 lb", qMet: "454 g" }, { id: "salt", qUs: "3 tbsp", qMet: "27 g" }], text: "Cover dried cannellini beans with 3 quarts (2.8 L) water and 3 tbsp kosher salt overnight. Drain and rinse well." },
+          { num: 2, title: "Gentle Bare-Simmer Until Creamy", duration: "50–60 min simmer", vessel: "Dutch oven (covered)", uses: [{ id: "beans", qUs: "1 lb soaked", qMet: "454 g" }, { id: "liquid_water", qUs: "6 cups water", qMet: "1.4 L" }], text: "Cover beans with 6 cups fresh water, bring just to a boil, reduce to low, cover, and gently simmer 45–60 min until creamy inside with intact skins. Finish with olive oil and crusty bread." }
+        ];
+        if (L === 2) return [
+          { num: 1, title: "Brine & Soak Beans Overnight", duration: "8–12 hr passive", vessel: "Large bowl", uses: [{ id: "beans", qUs: "1 lb", qMet: "454 g" }, { id: "salt", qUs: "3 tbsp", qMet: "27 g" }], text: "Cover dried cannellini beans with 3 quarts (2.8 L) water and 3 tbsp kosher salt overnight. Drain and rinse." },
+          { num: 2, title: "Sweat Onion & Simmer with Aromatics", duration: "5m + 50m simmer", vessel: "Dutch oven (covered)", uses: [{ id: "duck_fat", qUs: "2 tbsp", qMet: "30 ml" }, { id: "onion", qUs: "1 large", qMet: "340 g" }, { id: "beans", qUs: "1 lb soaked", qMet: "454 g" }, { id: "carrot", qUs: "1 medium", qMet: "113 g" }, { id: "celery", qUs: "2 ribs", qMet: "188 g" }, { id: "garlic", qUs: "1 head", qMet: "80 g" }, { id: "parsley", qUs: "4 sprigs", qMet: "4 sprigs" }, { id: "bay_leaves", qUs: "2", qMet: "2" }, { id: "cloves", qUs: "6", qMet: "6" }, { id: "liquid_water", qUs: "5 cups", qMet: "1.2 L" }], text: "Sweat diced onion in duck fat (or olive oil) ~4 min. Add beans, carrot, celery, whole garlic head, parsley, bay, cloves, and 5 cups water. Simmer covered 45–55 min until creamy." },
+          { num: 3, title: "Discard Spent Aromatics & Serve", duration: "2 min", vessel: "Dutch oven → Bowls", uses: [{ id: "carrot", qUs: "discard", qMet: "discard", discard: true }, { id: "celery", qUs: "discard", qMet: "discard", discard: true }, { id: "parsley", qUs: "discard", qMet: "discard", discard: true }, { id: "bay_leaves", qUs: "discard", qMet: "discard", discard: true }, { id: "cloves", qUs: "discard", qMet: "discard", discard: true }], text: "Remove and discard carrot, celery, parsley, bay leaves, and cloves (leave the soft whole garlic head in!). Adjust salt and serve hot." }
+        ];
+        if (L === 3) return [
+          { num: 1, title: "Brine & Soak Beans Overnight", duration: "8–12 hr passive", vessel: "Large bowl", uses: [{ id: "beans", qUs: "1 lb", qMet: "454 g" }, { id: "salt", qUs: "3 tbsp", qMet: "27 g" }], text: "Cover dried cannellini beans with 3 quarts (2.8 L) water and 3 tbsp kosher salt overnight. Drain and rinse." },
+          { num: 2, title: "Render Salt Pork & Brown Pork Shoulder", duration: "9 min active", vessel: "Dutch oven → Bowl", uses: [{ id: "duck_fat", qUs: "2 tbsp (opt)", qMet: "30 ml" }, { id: "salt_pork", qUs: "8 oz", qMet: "227 g" }, { id: "pork_shoulder", qUs: "8 oz", qMet: "227 g" }], text: "Brown cubed salt pork and pork shoulder in duck fat (if using) over high heat ~9 min. Transfer to a bowl, leaving rendered fat in the pot." },
+          { num: 3, title: "Brown Garlic Sausages & Drain Fat", duration: "5 min active", vessel: "Dutch oven → Bowl", uses: [{ id: "sausage", qUs: "1 lb", qMet: "454 g" }], text: "Brown garlic sausages ~2 min/side and transfer to the bowl with pork. Drain all but 2 tbsp fat from pot." },
+          { num: 4, title: "Sweat Onion (Lift Fond) & Simmer Beans", duration: "4m + 35m simmer", vessel: "Dutch oven (covered)", uses: [{ id: "onion", qUs: "1 large", qMet: "340 g" }, { id: "beans", qUs: "1 lb soaked", qMet: "454 g" }, { id: "carrot", qUs: "1 medium", qMet: "113 g" }, { id: "celery", qUs: "2 ribs", qMet: "188 g" }, { id: "garlic", qUs: "1 head", qMet: "80 g" }, { id: "parsley", qUs: "4 sprigs", qMet: "4 sprigs" }, { id: "bay_leaves", qUs: "2", qMet: "2" }, { id: "cloves", qUs: "6", qMet: "6" }, { id: "liquid_water", qUs: "5 cups", qMet: "1.2 L" }], text: "Sweat diced onion scraping up browned bits (~4 min). Add beans, aromatics, herbs, and 5 cups water/stock; simmer covered ~35 min." },
+          { num: 5, title: "Discard Aromatics & Finish with Pork & Sausages", duration: "25 min simmer", vessel: "Dutch oven", uses: [{ id: "carrot", qUs: "discard", qMet: "discard", discard: true }, { id: "celery", qUs: "discard", qMet: "discard", discard: true }, { id: "parsley", qUs: "discard", qMet: "discard", discard: true }, { id: "bay_leaves", qUs: "discard", qMet: "discard", discard: true }, { id: "cloves", qUs: "discard", qMet: "discard", discard: true }, { id: "salt_pork", qUs: "8 oz", qMet: "227 g" }, { id: "pork_shoulder", qUs: "8 oz", qMet: "227 g" }, { id: "sausage", qUs: "1 lb", qMet: "454 g" }], text: "Discard carrot, celery, parsley, bay, and cloves. Fold browned pork and sausages back in and simmer uncovered 20–25 min until glossy and tender." }
+        ];
+        if (L === 4) return [
+          { num: 1, title: "Brine & Soak Beans Overnight", duration: "8–12 hr passive", vessel: "Large bowl", uses: [{ id: "beans", qUs: "1 lb", qMet: "454 g" }, { id: "salt", qUs: "3 tbsp", qMet: "27 g" }], text: "Cover dried cannellini beans with 3 quarts (2.8 L) water and 3 tbsp kosher salt overnight. Drain and rinse." },
+          { num: 2, title: "Bloom Gelatin & Brown Pork", duration: "12 min active", vessel: "Cup + Dutch oven → Bowl", uses: [{ id: "stock", qUs: "4 cups (of 5)", qMet: "946 ml" }, { id: "gelatin", qUs: "3 packets", qMet: "21 g" }, { id: "duck_fat", qUs: "2 tbsp", qMet: "30 ml" }, { id: "salt_pork", qUs: "8 oz", qMet: "227 g" }, { id: "pork_shoulder", qUs: "8 oz", qMet: "227 g" }], text: "Preheat oven to 325°F. Bloom 3 packets gelatin over 4 cups chicken stock. Brown salt pork and pork shoulder in Dutch oven ~9 min; transfer to bowl." },
+          { num: 3, title: "Brown Garlic Sausages & Drain Fat", duration: "5 min active", vessel: "Dutch oven → Bowl", uses: [{ id: "sausage", qUs: "1 lb", qMet: "454 g" }], text: "Brown sausages ~2 min/side and transfer to bowl with pork. Drain all but 2 tbsp fat." },
+          { num: 4, title: "Sweat Onion & Par-Simmer Beans with Gelatin Stock", duration: "4m + 20m simmer", vessel: "Dutch oven", uses: [{ id: "onion", qUs: "1 large", qMet: "340 g" }, { id: "beans", qUs: "1 lb", qMet: "454 g" }, { id: "carrot", qUs: "1 medium", qMet: "113 g" }, { id: "celery", qUs: "2 ribs", qMet: "188 g" }, { id: "garlic", qUs: "1 head", qMet: "80 g" }, { id: "parsley", qUs: "4 sprigs", qMet: "4 sprigs" }, { id: "bay_leaves", qUs: "2", qMet: "2" }, { id: "cloves", qUs: "6", qMet: "6" }, { id: "stock", qUs: "4c bloomed", qMet: "946 ml" }, { id: "gelatin", qUs: "3 pkts", qMet: "21 g" }], text: "Sweat onion scraping fond (~4 min). Add beans, aromatics, herbs, and stock/gelatin mixture; simmer covered 20 min." },
+          { num: 5, title: "Discard Aromatics, Fold Pork & Uncovered Oven Bake", duration: "1h 30m oven", vessel: "Dutch oven (325°F)", uses: [{ id: "carrot", qUs: "discard", qMet: "discard", discard: true }, { id: "celery", qUs: "discard", qMet: "discard", discard: true }, { id: "parsley", qUs: "discard", qMet: "discard", discard: true }, { id: "bay_leaves", qUs: "discard", qMet: "discard", discard: true }, { id: "cloves", qUs: "discard", qMet: "discard", discard: true }, { id: "salt_pork", qUs: "8 oz", qMet: "227 g" }, { id: "pork_shoulder", qUs: "8 oz", qMet: "227 g" }, { id: "sausage", qUs: "1 lb", qMet: "454 g" }, { id: "stock", qUs: "1c @45m", qMet: "237 ml @45m" }], text: "Discard steeped aromatics; stir in pork and sausages. Bake uncovered at 325°F 1h 30m until a thin crust forms, adding remaining 1 cup stock halfway." },
+          { num: 6, title: "Break Crust & Build Deep Brown Top", duration: "1h oven (break ×2)", vessel: "Dutch oven → Serve", uses: [{ id: "beans", qUs: "fold crust in", qMet: "fold crust in" }], text: "Break crust with a spoon, shake gently, and bake ~1 hour more (breaking crust every 30 min) until mahogany brown and thick." }
+        ];
+        return [
+          { num: 1, title: "Brine & Soak Beans Overnight", duration: "8–12 hr passive", vessel: "Large bowl", uses: [{ id: "beans", qUs: "1 lb", qMet: "454 g" }, { id: "salt", qUs: "3 tbsp", qMet: "27 g" }], text: "Cover beans with 3 quarts (2.8 L) water and 3 tbsp salt overnight. Drain and rinse." },
+          { num: 2, title: "Bloom Gelatin & Brown Pork", duration: "12 min active", vessel: "Cup + Dutch oven → Bowl", uses: [{ id: "stock", qUs: "4 cups", qMet: "946 ml" }, { id: "gelatin", qUs: "3 pkts", qMet: "21 g" }, { id: "duck_fat", qUs: "2 tbsp", qMet: "30 ml" }, { id: "salt_pork", qUs: "8 oz", qMet: "227 g" }, { id: "pork_shoulder", qUs: "8 oz", qMet: "227 g" }], text: "Preheat oven to 325°F. Bloom gelatin over 4 cups stock. Brown salt pork and pork shoulder in duck fat ~9 min; transfer to bowl." },
+          { num: 3, title: "Sear Chicken or Duck Skin-Side Down", duration: "8 min active", vessel: "Dutch oven → Plate", uses: [{ id: "poultry", qUs: "4 pieces", qMet: "4 pieces" }, { id: "pepper", qUs: "to taste (no salt)", qMet: "to taste" }], text: "Season poultry with pepper ONLY; sear skin-side down 6–8 min without moving. Cool on a plate." },
+          { num: 4, title: "Brown Garlic Sausages & Drain Fat", duration: "5 min active", vessel: "Dutch oven → Bowl", uses: [{ id: "sausage", qUs: "1 lb", qMet: "454 g" }], text: "Brown sausages ~2 min/side; transfer to bowl with pork. Drain all but 2 tbsp fat." },
+          { num: 5, title: "Sweat Onion & Simmer Beans with Aromatics", duration: "4m + 20m simmer", vessel: "Dutch oven", uses: [{ id: "onion", qUs: "1 large", qMet: "340 g" }, { id: "beans", qUs: "1 lb", qMet: "454 g" }, { id: "carrot", qUs: "1 medium", qMet: "113 g" }, { id: "celery", qUs: "2 ribs", qMet: "188 g" }, { id: "garlic", qUs: "1 head", qMet: "80 g" }, { id: "parsley", qUs: "4 sprigs", qMet: "4 sprigs" }, { id: "bay_leaves", qUs: "2", qMet: "2" }, { id: "cloves", qUs: "6", qMet: "6" }, { id: "stock", qUs: "4c bloomed", qMet: "946 ml" }, { id: "gelatin", qUs: "3 pkts", qMet: "21 g" }], text: "Sweat onion scraping fond (~4 min). Add beans, aromatics, herbs, and stock/gelatin mixture; simmer covered 20 min." },
+          { num: 6, title: "Chill Poultry, Discard Aromatics & Stage 1 Bake", duration: "1h 30m oven", vessel: "Fridge + Dutch oven", uses: [{ id: "poultry", qUs: "refrigerate", qMet: "refrigerate" }, { id: "carrot", qUs: "discard", qMet: "discard", discard: true }, { id: "celery", qUs: "discard", qMet: "discard", discard: true }, { id: "parsley", qUs: "discard", qMet: "discard", discard: true }, { id: "bay_leaves", qUs: "discard", qMet: "discard", discard: true }, { id: "cloves", qUs: "discard", qMet: "discard", discard: true }, { id: "salt_pork", qUs: "8 oz", qMet: "227 g" }, { id: "pork_shoulder", qUs: "8 oz", qMet: "227 g" }, { id: "sausage", qUs: "1 lb", qMet: "454 g" }, { id: "stock", qUs: "1c @45m", qMet: "237 ml @45m" }], text: "Refrigerate cooled poultry. Discard spent aromatics; stir in pork & sausages. Bake uncovered at 325°F 1h 30m, adding remaining 1 cup stock halfway." },
+          { num: 7, title: "Break Crust, Nestle Poultry & Finish Bake", duration: "1h 30m (break ×3)", vessel: "Dutch oven → Serve", uses: [{ id: "poultry", qUs: "4 pieces (skin up)", qMet: "4 pieces" }], text: "Break crust, nestle chilled poultry skin-side up, and bake 1h 30m more (breaking crust every 30 min) until deep brown and thick. Serve immediately." }
+        ];
+      }
+
+      const GNODES = [
+        { id: "g-beans", minLevel: 1, x: 18, y: 24, w: 205, h: 62, col: 0, french: "Dried Cannellini + Salt", nola: "Red Kidney Beans + Salt", pozole: "Dried Hominy (Maize)", xray: "Starch Kernel + Brine", subUs: "1 lb beans · 3 tbsp salt", subMet: "454g beans · 27g salt", pozoleSub: "1 lb dried (or 2 cans) hominy", stepMap: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, nola: 1, pozole: 1 } },
+        { id: "g-soaked", minLevel: 1, x: 268, y: 24, w: 205, h: 62, col: 1, french: "Soaked & Rinsed Beans", nola: "Soaked Red Kidney Beans", pozole: "Soaked Hominy Kernels", xray: "Hydrated Starch Base", subUs: "Overnight salted soak", subMet: "Overnight salted soak", pozoleSub: "Overnight soak (skip if canned)", stepMap: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, nola: 1, pozole: 1 } },
+        { id: "g-simmer", minLevel: 1, x: 522, y: 108, w: 210, h: 74, col: 2, french: "Simmered Bean Pot", nola: "Simmered Red Bean Pot", pozole: "Red Chile & Hominy Pot", xray: "Gentle Moist-Heat Simmer", subUs: "Dutch oven · covered simmer", subMet: "Dutch oven · covered simmer", pozoleSub: "Pork broth + hominy + chile purée", stepMap: { 1: 2, 2: 2, 3: 4, 4: 4, 5: 5, nola: 4, pozole: 4 } },
+        { id: "g-arom", minLevel: 2, x: 18, y: 110, w: 205, h: 62, col: 0, french: "Mirepoix, Garlic & Herbs", nola: "Holy Trinity & Creole Spice", pozole: "Toasted Chiles & Aromatics", xray: "Aromatic / Chile Base", subUs: "Onion, carrot, celery, herbs", subMet: "Onion, carrot, celery, herbs", nolaSub: "Onion, bell pepper, celery, thyme", pozoleSub: "Guajillo, ancho, onion, garlic", stepMap: { 2: 2, 3: 4, 4: 4, 5: 5, nola: 3, pozole: 3 } },
+        { id: "g-discard", minLevel: 2, x: 522, y: 24, w: 210, h: 56, col: 2, kind: "discard", french: "Discard Spent Aromatics", nola: "Discard Bay & Ham Bone", pozole: "Discard Onion, Garlic & Bones", xray: "Remove Spent Infusers", subUs: "Carrot, celery, herbs (keep garlic)", subMet: "Carrot, celery, herbs (keep garlic)", nolaSub: "Keep Holy Trinity in pot", pozoleSub: "Strain chile skins & remove bones", stepMap: { 2: 3, 3: 5, 4: 5, 5: 6, nola: 5, pozole: 4 } },
+        { id: "g-pork-raw", minLevel: 3, x: 18, y: 196, w: 205, h: 62, col: 0, french: "Pork & Garlic Sausage", nola: "Ham Hock & Andouille", pozole: "Bone-In Pork & Trotters", xray: "Pork + Collagen Foundation", subUs: "Salt pork, shoulder, 1 lb sausage", subMet: "227g+227g pork, 454g sausage", nolaSub: "Smoked ham hock + 1 lb andouille", pozoleSub: "2½ lb shoulder + 1 lb pork bones", stepMap: { 3: 2, 4: 2, 5: 2, nola: 2, pozole: 2 } },
+        { id: "g-pork-brown", minLevel: 3, x: 268, y: 196, w: 205, h: 62, col: 1, french: "Browned Pork & Sausage", nola: "Browned Andouille + Fat", pozole: "Simmered Pork & Rich Broth", xray: "Savory Meat & Broth Body", subUs: "Held in bowl · 2 tbsp fat stays", subMet: "Held in bowl · 2 tbsp fat stays", nolaSub: "Sweat Holy Trinity in sausage fat", pozoleSub: "Poached 75m for natural collagen", stepMap: { 3: 3, 4: 3, 5: 4, nola: 2, pozole: 2 } },
+        { id: "g-gelstock", minLevel: 4, x: 268, y: 110, w: 205, h: 62, col: 1, frenchOnly: true, french: "Gelatinized Stock (4c + 1c)", xray: "Collagen Emulsion Liquid", subUs: "4c bloomed + 1c reserved", subMet: "946ml bloomed + 237ml reserved", stepMap: { 4: 2, 5: 2 } },
+        { id: "g-bake1", minLevel: 4, x: 774, y: 154, w: 208, h: 74, col: 3, frenchOnly: true, french: "Stage 1 Oven Bake (325°F)", xray: "Dry-Heat Reduction & Crust", subUs: "Uncovered 90m · +1c stock @45m", subMet: "Uncovered 90m · +237ml @45m", stepMap: { 4: 5, 5: 6 } },
+        { id: "g-poultry-raw", minLevel: 5, x: 18, y: 306, w: 205, h: 62, col: 0, frenchOnly: true, french: "Chicken Thighs / Duck Legs", xray: "Delicate Crisp-Skin Topper", subUs: "4 pieces · black pepper only", subMet: "4 pieces · black pepper only", stepMap: { 5: 3 } },
+        { id: "g-poultry-sear", minLevel: 5, x: 268, y: 306, w: 205, h: 62, col: 1, frenchOnly: true, french: "Seared & Chilled Poultry", xray: "Staggered Protein Hold", subUs: "Sear early → chill in fridge", subMet: "Sear early → chill in fridge", stepMap: { 5: 3 } },
+        { id: "g-finish", minLevel: 1, x: 774, y: 300, w: 208, h: 80, col: 3, kind: "final", french: "Finish & Serve", nola: "Smash ¼ Beans & Serve", pozole: "Shred Pork + Garnish Bar", xray: "Thickening & Finishing Contrast", subByLevel: { 1: "Olive oil + flaky salt + bread", 2: "Rich aromatic broth + soft garlic", 3: "Fold meats in · glossy stovetop stew", 4: "Break mahogany crust ×2 · serve", 5: "Nestle poultry skin-up · break ×3" }, nolaSub: "Creamy gravy over steamed white rice", pozoleSub: "Cabbage, radish, onion, avocado & lime", stepMap: { 1: 2, 2: 3, 3: 5, 4: 6, 5: 7, nola: 5, pozole: 5 } }
+      ];
+      const GNMAP = Object.fromEntries(GNODES.map(n => [n.id, n]));
+      const GEDGES = [
+        { from: "g-beans", to: "g-soaked", minLevel: 1 }, { from: "g-soaked", to: "g-simmer", minLevel: 1 },
+        { from: "g-simmer", to: "g-finish", minLevel: 1, maxLevel: 3 },
+        { from: "g-arom", to: "g-simmer", minLevel: 2 }, { from: "g-simmer", to: "g-discard", minLevel: 2, discard: true },
+        { from: "g-pork-raw", to: "g-pork-brown", minLevel: 3 },
+        { from: "g-pork-brown", to: "g-simmer", minLevel: 3, dashed: true, label: "fat + fond", pozoleLabel: "pork broth" },
+        { from: "g-pork-brown", to: "g-finish", minLevel: 3, maxLevel: 3 },
+        { from: "g-gelstock", to: "g-simmer", minLevel: 4, frenchOnly: true },
+        { from: "g-simmer", to: "g-bake1", minLevel: 4, frenchOnly: true },
+        { from: "g-pork-brown", to: "g-bake1", minLevel: 4, frenchOnly: true },
+        { from: "g-bake1", to: "g-finish", minLevel: 4, frenchOnly: true },
+        { from: "g-poultry-raw", to: "g-poultry-sear", minLevel: 5, frenchOnly: true },
+        { from: "g-poultry-sear", to: "g-finish", minLevel: 5, frenchOnly: true, label: "skin-side up" }
+      ];
+
+      const state = { level: 1, cousin: "french", xray: false, unit: "us", activeStep: null, pinnedStep: null };
+      const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      const isCousin = () => state.cousin !== "french";
+      const meta = () => state.cousin === "nola" ? NOLA_META : state.cousin === "pozole" ? POZOLE_META : RUNGS[state.level - 1];
+      const ings = () => state.cousin === "nola" ? NOLA_INGS : state.cousin === "pozole" ? POZOLE_INGS : FRENCH_INGS.filter(i => i.minLevel <= state.level && (!i.maxLevel || state.level <= i.maxLevel));
+      const iqty = i => state.unit === "us" ? i.us : i.metric;
+
+      function renderLab2() {
+        document.getElementById("lab2-mode-concrete").classList.toggle("is-active", !state.xray);
+        document.getElementById("lab2-mode-xray").classList.toggle("is-active", state.xray);
+        document.getElementById("lab2-unit-us").classList.toggle("is-active", state.unit === "us");
+        document.getElementById("lab2-unit-metric").classList.toggle("is-active", state.unit === "metric");
+        document.getElementById("lab2-cousin-french").classList.toggle("is-active", state.cousin === "french");
+        document.getElementById("lab2-cousin-nola").classList.toggle("is-active", state.cousin === "nola");
+        document.getElementById("lab2-cousin-pozole").classList.toggle("is-active", state.cousin === "pozole");
+
+        const eff = isCousin() ? 3 : state.level;
+        document.getElementById("lab2-slider").value = eff;
+        document.getElementById("lab2-readout").textContent = state.cousin === "nola" ? "Level 3 · NOLA" : state.cousin === "pozole" ? "Level 3 · Pozole" : `Level ${state.level} / 5`;
+
+        // Rungs
+        document.getElementById("lab2-rungs").innerHTML = RUNGS.map(r => {
+          const cur = state.cousin === "french" && state.level === r.level;
+          const anc = isCousin() && r.level === 3;
+          const locked = r.level > eff;
+          return `<button type="button" data-rung="${r.level}" class="rung-btn l2-rung ${cur ? "is-current" : anc ? "is-cousin-anchor" : locked ? "is-locked" : ""}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+              <span class="font-mono" style="font-size:12px;font-weight:700;color:${cur ? "var(--primary,#a8470a)" : "var(--muted-foreground,#675e53)"};">L${r.level}</span>
+              ${r.level === 3 ? `<span class="badge tint-accent" style="font-size:11px;padding:0 5px;">↔ 2 Cousins</span>` : ""}
+            </div>
+            <div style="font-size:12.5px;font-weight:650;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.short)}</div>
+            <div class="font-mono" style="font-size:11.5px;color:var(--muted-foreground,#675e53);">${r.activeMin}m active</div>
+          </button>`;
+        }).join("");
+        document.querySelectorAll(".l2-rung").forEach(b => { b.onclick = () => { state.cousin = "french"; state.level = Number(b.dataset.rung); state.pinnedStep = null; renderLab2(); }; });
+
+        // Dish Banner
+        const m = meta();
+        document.getElementById("lab2-banner").innerHTML = `
+          <div class="split-grid ratio-7-5" style="align-items:center;">
+            <div>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:5px;">
+                <span class="badge font-mono ${isCousin() ? "badge-accent" : "badge-primary"}">${isCousin() ? "Level 3 · Lateral Cousin" : `Level ${m.level} of 5`}</span>
+                <strong class="font-editorial" style="font-size:19px;">${esc(m.dish)}</strong>
+              </div>
+              <p style="margin:0;font-size:13.5px;line-height:1.55;">${esc(m.tagline)}</p>
+            </div>
+            <div class="skill-grid">
+              <div class="skill-box">
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted-foreground,#675e53);margin-bottom:3px;">Skill Unlocked</div>
+                <div style="font-weight:600;">${esc(m.skill)}</div>
+              </div>
+              <div class="skill-box">
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted-foreground,#675e53);margin-bottom:3px;">What This Rung Adds</div>
+                <div>${esc(m.delta)}</div>
+              </div>
+            </div>
+          </div>
+          ${state.level === 3 && !isCousin() ? `
+            <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border,#e4ddd1);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:12px;">
+              <span style="color:var(--muted-foreground,#675e53);">At Level 3, this skeleton branches directly into two classics:</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="l2-go-nola" type="button" class="action-btn accent">Red Beans &amp; Rice &rarr;</button>
+                <button id="l2-go-poz" type="button" class="action-btn accent">Mexican Pozole Rojo &rarr;</button>
+              </div>
+            </div>` : ""}
+          ${isCousin() ? `
+            <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border,#e4ddd1);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:12px;">
+              <span style="color:var(--muted-foreground,#675e53);">Compare with the other Level 3 cousins, or keep climbing the French ladder:</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="l2-back-l3" type="button" class="action-btn outline">&larr; French L3</button>
+                ${state.cousin === "nola" ? `<button id="l2-go-poz" type="button" class="action-btn outline">Try Pozole Rojo &harr;</button>` : `<button id="l2-go-nola" type="button" class="action-btn outline">Try Red Beans &amp; Rice &harr;</button>`}
+                <button id="l2-go-l4" type="button" class="action-btn primary">Climb to L4 Oven Cassoulet &rarr;</button>
+              </div>
+            </div>` : ""}`;
+
+        const gn = document.getElementById("l2-go-nola"); if (gn) gn.onclick = () => { state.cousin = "nola"; state.level = 3; state.pinnedStep = null; renderLab2(); };
+        const gp = document.getElementById("l2-go-poz"); if (gp) gp.onclick = () => { state.cousin = "pozole"; state.level = 3; state.pinnedStep = null; renderLab2(); };
+        const b3 = document.getElementById("l2-back-l3"); if (b3) b3.onclick = () => { state.cousin = "french"; state.level = 3; state.pinnedStep = null; renderLab2(); };
+        const g4 = document.getElementById("l2-go-l4"); if (g4) g4.onclick = () => { state.cousin = "french"; state.level = 4; state.pinnedStep = null; renderLab2(); };
+
+        // Graph
+        document.getElementById("lab2-graph-heading").textContent = state.xray
+          ? "X-Ray Skeleton — Functional Culinary Roles"
+          : state.cousin === "nola" ? "Red Beans & Rice — Same Level 3 Skeleton, Louisiana Slots"
+          : state.cousin === "pozole" ? "Pozole Rojo — Same Level 3 Skeleton, Hominy + Toasted Chile Twist"
+          : `Level ${eff} Recipe Graph — ${RUNGS[eff - 1].dish}`;
+        document.getElementById("lab2-graph-sub").textContent = state.xray
+          ? "Showing the culinary job of each branch across France, Louisiana, and Mexico."
+          : "Click any active node to highlight its step below, or click a faint ghost node to jump to that level.";
+
+        const edgesSvg = GEDGES.map(e => {
+          if (isCousin() && e.frenchOnly) return "";
+          if (e.maxLevel && eff > e.maxLevel) return "";
+          const a = GNMAP[e.from], b = GNMAP[e.to], unlocked = e.minLevel <= eff, isNew = !isCousin() && e.minLevel === eff;
+          let d = "", lx = 0, ly = 0;
+          if (a.col === b.col) {
+            const up = b.y < a.y, x1 = a.x + a.w / 2, y1 = up ? a.y : a.y + a.h, y2 = up ? b.y + b.h : b.y;
+            d = `M ${x1} ${y1} L ${x1} ${y2}`; lx = x1 + 8; ly = (y1 + y2) / 2;
+          } else {
+            const x1 = a.x + a.w, y1 = a.y + a.h / 2, x2 = b.x, y2 = b.y + b.h / 2, mx = (x1 + x2) / 2;
+            d = `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`; lx = mx; ly = (y1 + y2) / 2 - 6;
+          }
+          const st = !unlocked ? "var(--muted-foreground,#675e53)" : e.discard ? "var(--error,#dc2626)" : isNew ? "var(--primary,#a8470a)" : "var(--chart-2,#2563eb)";
+          const lbl = state.cousin === "pozole" && e.pozoleLabel ? e.pozoleLabel : e.label;
+          return `<g class="dag-edge" opacity="${unlocked ? "0.9" : "0.18"}">
+            <path d="${d}" fill="none" stroke="${st}" stroke-width="${isNew ? 2.4 : unlocked ? 1.8 : 1.2}" ${!unlocked || e.dashed || e.discard ? `stroke-dasharray="5 4"` : ""} />
+            ${lbl && unlocked ? `<text x="${lx}" y="${ly}" text-anchor="middle" fill="var(--muted-foreground,#675e53)" font-size="12" font-weight="500">${esc(lbl)}</text>` : ""}
+          </g>`;
+        }).join("");
+
+        const nodesSvg = GNODES.map(n => {
+          if (isCousin() && n.frenchOnly) return "";
+          const unlocked = n.minLevel <= eff, isNew = !isCousin() && n.minLevel === eff && n.id !== "g-finish";
+          const title = state.xray ? n.xray : state.cousin === "nola" ? (n.nola || n.french) : state.cousin === "pozole" ? (n.pozole || n.french) : n.french;
+          let sub = (n.subByLevel && !isCousin()) ? n.subByLevel[eff] : (state.cousin === "nola" && n.nolaSub) ? n.nolaSub : (state.cousin === "pozole" && n.pozoleSub) ? n.pozoleSub : (state.unit === "us" ? n.subUs : n.subMet);
+          if (sub.length > 32) sub = sub.slice(0, 31) + "…";
+          const acc = n.kind === "discard" ? "var(--error,#dc2626)" : n.kind === "final" ? "var(--success,#16a34a)" : isNew ? "var(--primary,#a8470a)" : "var(--chart-2,#2563eb)";
+          const btxt = !unlocked ? `L${n.minLevel}` : isNew ? `+ L${eff}` : (isCousin() && n.id !== "g-simmer" && n.id !== "g-soaked") ? "Swapped" : "";
+          return `<g class="dag-node l2-gnode" data-id="${n.id}" data-min="${n.minLevel}" opacity="${unlocked ? "1" : "0.28"}">
+            <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8" fill="${!unlocked ? "var(--background,#f8f5ef)" : isNew ? "var(--content,#f4eee4)" : "var(--card,#ffffff)"}" stroke="${!unlocked ? "var(--border,#e4ddd1)" : acc}" stroke-width="${isNew ? 2.2 : 1.3}" ${!unlocked ? `stroke-dasharray="4 3"` : ""} />
+            <rect x="${n.x}" y="${n.y}" width="5" height="${n.h}" rx="2" fill="${unlocked ? acc : "var(--muted-foreground,#675e53)"}" />
+            <text x="${n.x + 14}" y="${n.y + 24}" fill="var(--foreground,#1e1a16)" font-size="13" font-weight="600">${esc(title)}</text>
+            <text x="${n.x + 14}" y="${n.y + 44}" fill="var(--muted-foreground,#675e53)" font-size="12">${esc(sub)}</text>
+            ${btxt ? `<rect x="${n.x + n.w - 58}" y="${n.y - 10}" width="52" height="18" rx="9" fill="${!unlocked ? "var(--card,#ffffff)" : isNew ? "var(--primary,#a8470a)" : "var(--chart-2,#2563eb)"}" stroke="${!unlocked ? "var(--border,#e4ddd1)" : "none"}" /><text x="${n.x + n.w - 32}" y="${n.y + 3}" text-anchor="middle" fill="${!unlocked ? "var(--muted-foreground,#675e53)" : "#ffffff"}" font-size="11" font-weight="600">${esc(btxt)}</text>` : ""}
+          </g>`;
+        }).join("");
+
+        const svg = document.getElementById("lab2-svg");
+        svg.innerHTML = edgesSvg + nodesSvg;
+        svg.querySelectorAll(".l2-gnode").forEach(g => {
+          g.onclick = () => {
+            const minL = Number(g.dataset.min), node = GNMAP[g.dataset.id];
+            if (minL > eff && !isCousin()) { state.level = minL; state.pinnedStep = null; renderLab2(); return; }
+            const sn = node.stepMap ? node.stepMap[isCousin() ? state.cousin : eff] : null;
+            if (sn) {
+              state.pinnedStep = state.pinnedStep === sn ? null : sn; updateLab2Highlights();
+              const c = document.querySelector(`.l2-scard[data-s="${sn}"]`); if (c) c.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+          };
+        });
+
+        // 3-Way Comparison Table
+        const cmp = document.getElementById("lab2-compare");
+        if (!isCousin()) { cmp.classList.add("hidden"); }
+        else {
+          cmp.classList.remove("hidden");
+          cmp.innerHTML = `
+            <div class="panel-head"><div><h4>Three-Way Structural Cousins — Slow-Simmered Starch &amp; Pork Stews (Level 3)</h4><p class="panel-sub">One underlying architecture across France, Louisiana, and Mexico.</p></div></div>
+            <div class="tl-scroll thin-scroll">
+              <table class="compare-table">
+                <thead><tr>
+                  <th>Culinary Slot</th><th>French L3 (Cassoulet Spine)</th>
+                  <th style="${state.cousin === "nola" ? "color:var(--primary,#a8470a);" : ""}">New Orleans Red Beans &amp; Rice</th>
+                  <th style="${state.cousin === "pozole" ? "color:var(--primary,#a8470a);" : ""}">Mexican Pozole Rojo</th>
+                </tr></thead>
+                <tbody>${COUSIN_SLOTS.map(r => `
+                  <tr class="${!r.changed ? "tint-success" : ""}">
+                    <td><strong>${esc(r.slot)}</strong><div style="font-size:12px;color:var(--muted-foreground,#675e53);">${esc(r.role)}</div></td>
+                    <td>${esc(r.french)}</td>
+                    <td class="${state.cousin === "nola" ? "tint-primary" : ""}" style="${state.cousin === "nola" ? "font-weight:600;" : ""}">${esc(r.nola)}</td>
+                    <td class="${state.cousin === "pozole" ? "tint-primary" : ""}" style="${state.cousin === "pozole" ? "font-weight:600;" : ""}">${esc(r.pozole)}</td>
+                  </tr>`).join("")}
+                </tbody>
+              </table>
+            </div>`;
+        }
+
+        // Recipe Split
+        const curIngs = ings(), steps = getSteps();
+        document.getElementById("lab2-ing-title").textContent = state.xray ? "Ingredients & Culinary Jobs" : `Ingredients for ${isCousin() ? m.short : `Level ${state.level}`}`;
+        document.getElementById("lab2-ing-count").textContent = `${curIngs.length} items`;
+        document.getElementById("lab2-method-title").textContent = `Cook This Tonight — ${m.dish}`;
+        document.getElementById("lab2-time-badge").textContent = `${m.activeMin}m active · ${m.totalLabel}`;
+
+        document.getElementById("lab2-ing-list").innerHTML = curIngs.map(ing => {
+          const isNew = !isCousin() && ing.minLevel === state.level && state.level > 1;
+          return `<div class="ing-row l2-irow" data-id="${ing.id}">
+            <div class="ing-main">
+              <div class="ing-top">
+                <span class="ing-name">${esc(ing.name)}
+                  ${isNew ? `<span class="badge tint-primary font-mono" style="font-size:11px;padding:0 5px;margin-left:4px;color:var(--primary,#a8470a);font-weight:700;">+L${state.level}</span>` : ""}
+                  ${ing.swapped ? `<span class="badge tint-accent font-mono" style="font-size:11px;padding:0 5px;margin-left:4px;">swapped</span>` : ""}
+                </span>
+                <span class="ing-qty l2-iqty font-mono">${esc(iqty(ing))}</span>
+              </div>
+              <div style="font-size:12px;margin-top:2px;color:${state.xray ? "var(--primary,#a8470a);font-weight:600;" : "var(--muted-foreground,#675e53);"}">${esc(state.xray ? ing.role : (ing.prep || ing.role))}</div>
+              <div class="l2-ipill hidden" style="margin-top:5px;"></div>
+            </div>
+          </div>`;
+        }).join("");
+
+        document.getElementById("lab2-steps-list").innerHTML = steps.map(s => `
+          <article class="step-card l2-scard" data-s="${s.num}">
+            <div class="step-top">
+              <div class="step-title-row"><span class="font-editorial step-num">${s.num}.</span><h5 class="step-title">${esc(s.title)}</h5></div>
+              <span class="badge tint-muted font-mono">${esc(s.duration)}</span>
+            </div>
+            <p class="step-text step-indent">${esc(s.text)}</p>
+            <div class="step-foot step-indent">Vessel: <strong style="color:var(--foreground,#1e1a16);">${esc(s.vessel)}</strong></div>
+          </article>`).join("")
+          + `<div class="pantry-callout" style="border-color:var(--border,#e4ddd1);"><strong>Serving note:</strong> ${esc(m.serveWith)}</div>`;
+
+        document.querySelectorAll(".l2-scard").forEach(c => {
+          const n = Number(c.dataset.s);
+          c.onmouseenter = () => { state.activeStep = n; updateLab2Highlights(); };
+          c.onmouseleave = () => { if (state.activeStep === n) { state.activeStep = null; updateLab2Highlights(); } };
+          c.onclick = () => { state.pinnedStep = state.pinnedStep === n ? null : n; updateLab2Highlights(); };
+        });
+        updateLab2Highlights();
+      }
+
+      function updateLab2Highlights() {
+        const steps = getSteps(), fNum = state.activeStep || state.pinnedStep;
+        const fStep = fNum ? steps.find(s => s.num === fNum) : null;
+        const uMap = fStep ? new Map(fStep.uses.map(u => [u.id, u])) : null;
+
+        document.getElementById("lab2-ing-sub").textContent = fStep
+          ? `Highlighting Step ${fStep.num}: ${fStep.title}${state.pinnedStep === fNum ? " (pinned)" : ""}`
+          : "Hover or click a step to spotlight its quantities";
+
+        document.querySelectorAll(".l2-scard").forEach(c => {
+          const n = Number(c.dataset.s);
+          c.className = "step-card l2-scard" + (fNum === n ? " is-active" : fNum ? " is-dimmed" : "");
+        });
+        document.querySelectorAll(".l2-irow").forEach(r => {
+          const u = uMap ? uMap.get(r.dataset.id) : null;
+          const p = r.querySelector(".l2-ipill"), q = r.querySelector(".l2-iqty");
+          if (u) {
+            r.className = "ing-row l2-irow " + (u.discard ? "is-discard" : "is-hit-strong");
+            p.classList.remove("hidden");
+            p.innerHTML = `<span class="badge font-mono ${u.discard ? "badge-error" : "badge-primary"}">Step ${fStep.num}: ${esc(state.unit === "us" ? u.qUs : u.qMet)}</span>`;
+            q.classList.add("is-bold");
+          } else if (fStep) {
+            r.className = "ing-row l2-irow is-dim"; p.classList.add("hidden"); q.classList.remove("is-bold");
+          } else {
+            r.className = "ing-row l2-irow"; p.classList.add("hidden"); q.classList.remove("is-bold");
+          }
+        });
+      }
+
+      document.getElementById("lab2-slider").oninput = e => { state.cousin = "french"; state.level = Number(e.target.value); state.pinnedStep = null; renderLab2(); };
+      document.getElementById("lab2-mode-concrete").onclick = () => { state.xray = false; renderLab2(); };
+      document.getElementById("lab2-mode-xray").onclick = () => { state.xray = true; renderLab2(); };
+      document.getElementById("lab2-unit-us").onclick = () => { state.unit = "us"; renderLab2(); };
+      document.getElementById("lab2-unit-metric").onclick = () => { state.unit = "metric"; renderLab2(); };
+      document.getElementById("lab2-cousin-french").onclick = () => { state.cousin = "french"; state.pinnedStep = null; renderLab2(); };
+      document.getElementById("lab2-cousin-nola").onclick = () => { state.cousin = "nola"; state.level = 3; state.pinnedStep = null; renderLab2(); };
+      document.getElementById("lab2-cousin-pozole").onclick = () => { state.cousin = "pozole"; state.level = 3; state.pinnedStep = null; renderLab2(); };
+
+      renderLab2();
+    })();
+  </script>
+</body>
+</html>
